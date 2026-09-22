@@ -1,4 +1,7 @@
 import { useState } from "react";
+import YouTube from "react-youtube";
+import type { YouTubeProps } from "react-youtube";
+import type { YouTubeEvent } from "react-youtube";
 
 type Track = {
     track_number: number;
@@ -22,13 +25,6 @@ function formatTimestamp(seconds: number) {
     return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
-function getYouTubeUrl(
-    videoId: string,
-    timestamp: number
-) {
-    return `https://www.youtube.com/watch?v=${videoId}&t=${Math.floor(timestamp)}s`;
-}
-
 function getTimestampText(
     timestamps: Track[]
 ) {
@@ -49,6 +45,14 @@ function AlbumResult({
     timestamps,
 }: AlbumResultProps) {
     const [copied, setCopied] = useState(false);
+    const [player, setPlayer] =
+        useState<YouTubeEvent["target"] | null>(null);
+
+    function handlePlayerReady(
+        event: YouTubeEvent
+    ) {
+        setPlayer(event.target);
+    }
 
     async function handleCopy() {
         const text = getTimestampText(
@@ -66,6 +70,17 @@ function AlbumResult({
         }, 2000);
     }
 
+    function jumpToTimestamp(
+        timestamp: number
+    ) {
+        if (!player) {
+            return;
+        }
+
+        player.seekTo(timestamp, true);
+        player.playVideo();
+    }
+
     return (
         <section className="album-result">
             <div className="reaction-video">
@@ -73,28 +88,22 @@ function AlbumResult({
                     Reaction video
                 </div>
 
-                <a
-                    className="reaction-video-link"
-                    href={`https://www.youtube.com/watch?v=${video_id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    <img
-                        className="reaction-video-thumbnail"
-                        src={`https://i.ytimg.com/vi/${video_id}/hqdefault.jpg`}
-                        alt=""
+                <div className="reaction-video-player">
+                    <YouTube
+                        videoId={video_id}
+                        title={video_title}
+                        onReady={handlePlayerReady}
+                        opts={{
+                            playerVars: {
+                                rel: 0,
+                            },
+                        }}
                     />
+                </div>
 
-                    <div className="reaction-video-info">
-                        <div className="reaction-video-title">
-                            {video_title}
-                        </div>
-
-                        <div className="reaction-video-source">
-                            YouTube ↗
-                        </div>
-                    </div>
-                </a>
+                <div className="reaction-video-title">
+                    {video_title}
+                </div>
             </div>
 
             <div className="album-header">
@@ -123,15 +132,12 @@ function AlbumResult({
 
             <div className="track-list">
                 {timestamps.map((track) => (
-                    <a
+                    <button
                         className="track"
                         key={track.track_number}
-                        href={getYouTubeUrl(
-                            video_id,
-                            track.timestamp
-                        )}
-                        target="_blank"
-                        rel="noreferrer"
+                        onClick={() =>
+                            jumpToTimestamp(track.timestamp)
+                        }
                     >
                         <span className="track-number">
                             {String(
@@ -148,12 +154,12 @@ function AlbumResult({
                         <span className="track-name">
                             {track.track}
                         </span>
-                    </a>
+                    </button>
                 ))}
             </div>
 
             <div className="result-note">
-                Click a song to jump to it.
+                Click a song to jump to it on YouTube.
             </div>
 
             <div className="result-actions">

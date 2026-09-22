@@ -180,17 +180,23 @@ input {
 }
 
 .track {
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+
     display: grid;
     grid-template-columns: 35px 55px 1fr;
     align-items: center;
     padding: 11px 5px;
+    border: 0;
     border-bottom: 1px solid #292724;
-    font-size: 13px;
+    background: transparent;
 
+    font-size: 13px;
     color: inherit;
-    text-decoration: none;
     cursor: pointer;
 }
+
 .track:hover .track-time {
     color: #c79a6b;
 }
@@ -264,47 +270,29 @@ input {
     letter-spacing: 0.7px;
 }
 
-.reaction-video-link {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 8px;
-    margin: -8px;
+.reaction-video-player {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
     border-radius: 6px;
-
-    color: inherit;
-    text-decoration: none;
+    background: #111;
 }
 
-.reaction-video-link:hover {
-    background: #24211e;
+.reaction-video-player > div {
+    width: 100%;
+    height: 100%;
 }
 
-.reaction-video-thumbnail {
-    width: 140px;
-    height: 79px;
-    flex-shrink: 0;
-
-    border-radius: 5px;
-    object-fit: cover;
-}
-
-.reaction-video-info {
-    min-width: 0;
+.reaction-video-player iframe {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
 }
 
 .reaction-video-title {
+    margin-top: 10px;
     color: #dcd4c9;
     font-size: 13px;
-    line-height: 1.45;
-}
-
-.reaction-video-source {
-    margin-top: 7px;
-    color: #625d57;
-    font-size: 11px;
-}
-
-.reaction-video-link:hover .reaction-video-source {
-    color: #c79a6b;
+    line-height: 1.4;
 }
