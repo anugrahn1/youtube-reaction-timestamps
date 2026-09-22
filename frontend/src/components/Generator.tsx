@@ -18,7 +18,9 @@ type GeneratorProps = {
 };
 
 function Generator({ onResult }: GeneratorProps) {
-    const [url, setUrl] = useState("");
+    const [url, setUrl] = useState(
+        () => localStorage.getItem("youtube-url") || ""
+    );
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -32,6 +34,11 @@ function Generator({ onResult }: GeneratorProps) {
             setMessage("Please enter a valid YouTube URL.");
             return;
         }
+
+        localStorage.setItem(
+            "youtube-url",
+            url
+        );
 
         setLoading(true);
         setMessage("Finding timestamps...");
