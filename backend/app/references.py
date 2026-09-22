@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
 import subprocess
+from urllib.parse import quote_plus
 
 import yt_dlp
 
@@ -16,10 +17,18 @@ def normalize_text(text: str) -> str:
     text = text.lower()
 
     # Remove punctuation.
-    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    text = re.sub(
+        r"[^a-z0-9\s]",
+        " ",
+        text,
+    )
 
     # Collapse whitespace.
-    text = re.sub(r"\s+", " ", text)
+    text = re.sub(
+        r"\s+",
+        " ",
+        text,
+    )
 
     return text.strip()
 
@@ -31,15 +40,22 @@ def search_reference(
 ) -> str:
     query = f"{artist} {album} {track_name}"
 
+    search_url = (
+        "https://music.youtube.com/search"
+        f"?q={quote_plus(query)}"
+        "#songs"
+    )
+
     options = {
         "quiet": True,
         "no_warnings": True,
         "extract_flat": True,
+        "cookiesfrombrowser": ("chrome",),
     }
 
     with yt_dlp.YoutubeDL(options) as ydl:
         results = ydl.extract_info(
-            f"ytsearch10:{query}",
+            search_url,
             download=False,
         )
 
@@ -47,12 +63,18 @@ def search_reference(
 
     if not entries:
         raise ValueError(
-            f"No YouTube results found for {query}"
+            f"No YouTube Music results found for {query}"
         )
 
-    normalized_track = normalize_text(track_name)
-    normalized_artist = normalize_text(artist)
-    normalized_album = normalize_text(album)
+    normalized_track = normalize_text(
+        track_name
+    )
+    normalized_artist = normalize_text(
+        artist
+    )
+    normalized_album = normalize_text(
+        album
+    )
 
     bad_words = {
         "remix",
@@ -68,13 +90,18 @@ def search_reference(
         "mix",
         "mashup",
         "edit",
+        "type beat",
+        "sample",
+        "free",
     }
 
     scored = []
 
     for entry in entries:
         title = entry.get("title", "")
-        normalized_title = normalize_text(title)
+        normalized_title = normalize_text(
+            title
+        )
 
         score = 0
 
@@ -92,9 +119,13 @@ def search_reference(
         if normalized_album in normalized_title:
             score += 10
 
-        # Penalize alternate versions.
+        # Penalize alternate versions and
+        # unreliable reference sources.
         for word in bad_words:
             if word in normalized_title:
+                if word in normalized_track:
+                    continue
+
                 score -= 100
 
         # Penalize numbered versions such as
@@ -146,11 +177,13 @@ def download_reference(
     )
 
     output_path = (
-        REFERENCE_DIR / f"{track_name}.%(ext)s"
+        REFERENCE_DIR
+        / f"{track_name}.%(ext)s"
     )
 
     options = {
-        "format": "bestaudio/best",
+        "format": "140",
+        "cookiesfrombrowser": ("chrome",),
         "outtmpl": str(output_path),
         "quiet": True,
         "no_warnings": True,
@@ -163,11 +196,13 @@ def download_reference(
         )
 
     downloaded_path = (
-        REFERENCE_DIR / f"{track_name}.{info['ext']}"
+        REFERENCE_DIR
+        / f"{track_name}.{info['ext']}"
     )
 
     wav_path = (
-        REFERENCE_DIR / f"{track_name}.wav"
+        REFERENCE_DIR
+        / f"{track_name}.wav"
     )
 
     subprocess.run(
