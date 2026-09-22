@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from pydantic import BaseModel
 
 @dataclass
 class TranscriptSegment:
@@ -6,3 +7,11 @@ class TranscriptSegment:
     start: float
     duration: float
     text: str
+
+
+class TrackAnnouncement(BaseModel):
+    song: str
+    segment_id: int
+
+class TrackAnnouncements(BaseModel):
+    announcements: list[TrackAnnouncement]
