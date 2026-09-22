@@ -13,19 +13,21 @@ REFERENCE_DIR = (
 )
 
 
-class QuietLogger:
-    def debug(self, message):
-        pass
-
-    def warning(self, message):
-        pass
-
-    def error(self, message):
-        pass
-
-
 def normalize_text(text: str) -> str:
     text = text.lower()
+
+    # Remove featured artist information.
+    text = re.sub(
+        r"\s*\(feat\..*?\)",
+        "",
+        text,
+    )
+
+    text = re.sub(
+        r"\s*\[feat\..*?\]",
+        "",
+        text,
+    )
 
     # Remove punctuation.
     text = re.sub(
@@ -44,28 +46,31 @@ def normalize_text(text: str) -> str:
     return text.strip()
 
 
-def search_reference(
+def search_album(
     artist: str,
     album: str,
-    track_name: str,
-) -> str:
-    query = f"{artist} {album} {track_name}"
+    tracklist: list[str],
+) -> dict[str, str]:
+    query = f"{artist} {album}"
 
     search_url = (
         "https://music.youtube.com/search"
         f"?q={quote_plus(query)}"
-        "#songs"
+        "#albums"
     )
 
-    options = {
+    search_options = {
         "quiet": True,
         "no_warnings": True,
-        "logger": QuietLogger(),
         "extract_flat": True,
         "cookiesfrombrowser": ("chrome",),
     }
 
-    with yt_dlp.YoutubeDL(options) as ydl:
+    print(
+        f"Searching YouTube Music for: {query}"
+    )
+
+    with yt_dlp.YoutubeDL(search_options) as ydl:
         results = ydl.extract_info(
             search_url,
             download=False,
@@ -73,110 +78,143 @@ def search_reference(
 
     entries = results.get("entries", [])
 
+    print(
+        f"Found {len(entries)} album candidates"
+    )
+
     if not entries:
         raise ValueError(
-            f"No YouTube Music results found for {query}"
+            f"No YouTube Music album results "
+            f"found for {query}"
         )
 
-    normalized_track = normalize_text(
-        track_name
-    )
-    normalized_artist = normalize_text(
-        artist
-    )
-    normalized_album = normalize_text(
-        album
-    )
-
-    bad_words = {
-        "remix",
-        "live",
-        "cover",
-        "instrumental",
-        "sped up",
-        "slowed",
-        "nightcore",
-        "karaoke",
-        "reaction",
-        "transition",
-        "mix",
-        "mashup",
-        "edit",
-        "type beat",
-        "sample",
-        "free",
-    }
-
-    scored = []
+    album_id = None
 
     for entry in entries:
-        title = entry.get("title", "")
-        normalized_title = normalize_text(
-            title
+        candidate_id = entry.get("id")
+
+        if candidate_id and candidate_id.startswith(
+            "MPREb_"
+        ):
+            album_id = candidate_id
+            break
+
+    if not album_id:
+        raise ValueError(
+            f"Could not find a YouTube Music "
+            f"album for {artist} - {album}"
         )
 
-        score = 0
+    album_url = (
+        f"https://music.youtube.com/browse/"
+        f"{album_id}"
+    )
 
-        # Exact track title.
-        if normalized_title == normalized_track:
-            score += 150
-        elif normalized_track in normalized_title:
-            score += 100
+    print(
+        f"Selected album: {album_id}"
+    )
 
-        # Artist appears in the title.
-        if normalized_artist in normalized_title:
-            score += 20
+    print(
+        "Extracting album tracks..."
+    )
 
-        # Album appears in the title.
-        if normalized_album in normalized_title:
-            score += 10
+    command = [
+        "yt-dlp",
+        "--flat-playlist",
+        "--print",
+        "%(id)s\t%(title)s",
+        "--cookies-from-browser",
+        "chrome",
+        album_url,
+    ]
 
-        # Penalize alternate versions and
-        # unreliable reference sources.
-        for word in bad_words:
-            if word in normalized_title:
-                if word in normalized_track:
-                    continue
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
 
-                score -= 100
+    album_entries = []
 
-        # Penalize numbered versions such as
-        # "Boom Bap 2" when searching for "Boom Bap".
-        if re.search(
-            rf"\b{re.escape(normalized_track)}\s+\d+\b",
-            normalized_title,
-        ):
-            score -= 80
+    for line in result.stdout.splitlines():
+        line = line.strip()
 
-        scored.append(
+        if not line:
+            continue
+
+        parts = line.split(
+            "\t",
+            maxsplit=1,
+        )
+
+        if len(parts) != 2:
+            continue
+
+        video_id, title = parts
+
+        album_entries.append(
             {
-                "score": score,
+                "id": video_id,
                 "title": title,
-                "url": entry.get("url"),
             }
         )
 
-    scored.sort(
-        key=lambda entry: entry["score"],
-        reverse=True,
+    print(
+        f"Found {len(album_entries)} album tracks"
     )
 
-    best = scored[0]
-
-    if best["score"] < 100:
+    if not album_entries:
         raise ValueError(
-            f"Could not confidently identify "
-            f"{artist} - {track_name}. "
-            f"Best result: {best['title']}"
+            f"Could not extract tracks from "
+            f"{artist} - {album}"
         )
 
+    normalized_tracklist = {
+        normalize_text(track): track
+        for track in tracklist
+    }
+
+    matched = {}
+
+    for entry in album_entries:
+        normalized_title = normalize_text(
+            entry["title"]
+        )
+
+        if normalized_title in normalized_tracklist:
+            track_name = normalized_tracklist[
+                normalized_title
+            ]
+
+            matched[track_name] = (
+                f"https://www.youtube.com/watch?v="
+                f"{entry['id']}"
+            )
+
     print(
-        f"Selected reference: "
-        f"{best['title']} "
-        f"(score={best['score']})"
+        f"Matched "
+        f"{len(matched)}/{len(tracklist)} "
+        f"tracks"
     )
 
-    return best["url"]
+    if not matched:
+        raise ValueError(
+            f"Could not match any tracks from "
+            f"{artist} - {album}"
+        )
+
+    print()
+    print("Matched tracks:")
+
+    for track_name in tracklist:
+        if track_name in matched:
+            print(
+                f"  {track_name} -> "
+                f"{matched[track_name]}"
+            )
+
+    return matched
 
 
 def download_reference(
@@ -199,7 +237,6 @@ def download_reference(
         "outtmpl": str(output_path),
         "quiet": True,
         "no_warnings": True,
-        "logger": QuietLogger(),
     }
 
     with yt_dlp.YoutubeDL(options) as ydl:

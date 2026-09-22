@@ -5,7 +5,7 @@ import yt_dlp
 
 from app.music import get_tracklist
 from app.references import (
-    search_reference,
+    search_album,
     download_reference,
 )
 
@@ -21,9 +21,8 @@ MAX_WORKERS = 8
 
 
 def build_reference(
-    artist: str,
-    album: str,
     track_name: str,
+    youtube_url: str,
 ) -> Path:
     reference_path = (
         REFERENCE_DIR / f"{track_name}.wav"
@@ -31,12 +30,6 @@ def build_reference(
 
     if reference_path.exists():
         return reference_path
-
-    youtube_url = search_reference(
-        artist,
-        album,
-        track_name,
-    )
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
@@ -68,16 +61,24 @@ def build_references(
         f"{artist} - {album}..."
     )
 
-    tracks = get_tracklist(
+    tracklist = get_tracklist(
         artist,
         album,
     )
 
-    print(
-        f"Found {len(tracks)} tracks.\n"
+    references_by_track = search_album(
+        artist,
+        album,
+        tracklist,
     )
 
-    total = len(tracks)
+    print()
+    print(
+        f"Downloading "
+        f"{len(references_by_track)} references..."
+    )
+
+    total = len(references_by_track)
 
     with ThreadPoolExecutor(
         max_workers=MAX_WORKERS,
@@ -85,17 +86,23 @@ def build_references(
         futures = [
             executor.submit(
                 build_reference,
-                artist,
-                album,
                 track_name,
+                youtube_url,
             )
-            for track_name in tracks
+            for track_name, youtube_url
+            in references_by_track.items()
         ]
 
         references = []
 
-        for index, (track_name, future) in enumerate(
-            zip(tracks, futures),
+        for index, (
+            track_name,
+            future,
+        ) in enumerate(
+            zip(
+                references_by_track,
+                futures,
+            ),
             start=1,
         ):
             reference_path = future.result()
