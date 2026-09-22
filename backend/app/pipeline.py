@@ -6,6 +6,9 @@ from app.references import search_album
 from app.reference_builder import build_references
 from app.youtube import extract_video_id, get_video_metadata
 
+def get_thumbnail_url(youtube_url: str) -> str:
+    video_id = youtube_url.split("v=")[1].split("&")[0]
+    return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
 
 def generate_timestamps(
     youtube_url: str,
@@ -86,7 +89,13 @@ def generate_timestamps(
 
     return {
         "video_id": video_id,
+        "video_title": title,
         "artist": artist,
         "album": album,
+        "album_art_url": (
+            get_thumbnail_url(album_tracks[0][1])
+            if album_tracks
+            else None
+        ),
         "timestamps": timestamps,
     }

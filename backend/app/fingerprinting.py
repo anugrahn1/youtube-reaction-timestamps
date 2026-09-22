@@ -161,7 +161,7 @@ def parse_matches(
         r".*?/window_(\d+)\.wav\s+"
         r"to time\s+"
         r"([\d.]+)\s+s in .*?/"
-        r"(.+?)\.wav\s+"
+        r"([^/\r\n]+)\.wav\s+"
         r"with\s+"
         r"(\d+)\s+of\s+"
         r"(\d+)\s+common hashes"
@@ -187,9 +187,7 @@ def parse_matches(
                 reference_start=float(
                     match.group(4)
                 ),
-                track=Path(
-                    match.group(5)
-                ).stem,
+                track=match.group(5),
                 common_hashes=int(
                     match.group(6)
                 ),
@@ -202,14 +200,24 @@ def parse_matches(
     return matches
 
 
-def find_track_timestamps(audio_path: Path) -> dict[str, float]:
+def find_track_timestamps(
+    audio_path: Path,
+) -> dict[str, float]:
     total_start = perf_counter()
 
-    duration = get_audio_duration(audio_path)
+    duration = get_audio_duration(
+        audio_path
+    )
 
-    window_dir = audio_path.parent / "fingerprint-windows"
+    window_dir = (
+        audio_path.parent
+        / "fingerprint-windows"
+    )
 
-    print(f"Reaction duration: {duration:.1f}s")
+    print(
+        f"Reaction duration: "
+        f"{duration:.1f}s"
+    )
 
     print("Creating windows...")
     start = perf_counter()
@@ -228,7 +236,9 @@ def find_track_timestamps(audio_path: Path) -> dict[str, float]:
     print("Running audfprint...")
     start = perf_counter()
 
-    output = match_windows(windows)
+    output = match_windows(
+        windows
+    )
 
     print(
         f"Audfprint completed in "
@@ -237,7 +247,9 @@ def find_track_timestamps(audio_path: Path) -> dict[str, float]:
 
     start = perf_counter()
 
-    matches = parse_matches(output)
+    matches = parse_matches(
+        output
+    )
 
     print(
         f"Parsed {len(matches)} matches "
@@ -263,7 +275,9 @@ def find_track_timestamps(audio_path: Path) -> dict[str, float]:
             - match.reference_start
         )
 
-        detected_tracks[match.track] = estimated_start
+        detected_tracks[
+            match.track
+        ] = estimated_start
 
     print(
         f"Total fingerprinting time: "
