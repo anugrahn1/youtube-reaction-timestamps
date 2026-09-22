@@ -3,7 +3,6 @@ from pathlib import Path
 
 import yt_dlp
 
-from app.music import get_tracklist
 from app.references import (
     search_album,
     download_reference,
@@ -53,32 +52,15 @@ def build_reference(
 
 
 def build_references(
-    artist: str,
-    album: str,
+    album_tracks: list[tuple[str, str]],
 ) -> list[Path]:
-    print(
-        f"Finding tracklist for "
-        f"{artist} - {album}..."
-    )
-
-    tracklist = get_tracklist(
-        artist,
-        album,
-    )
-
-    references_by_track = search_album(
-        artist,
-        album,
-        tracklist,
-    )
-
     print()
     print(
         f"Downloading "
-        f"{len(references_by_track)} references..."
+        f"{len(album_tracks)} references..."
     )
 
-    total = len(references_by_track)
+    total = len(album_tracks)
 
     with ThreadPoolExecutor(
         max_workers=MAX_WORKERS,
@@ -90,7 +72,7 @@ def build_references(
                 youtube_url,
             )
             for track_name, youtube_url
-            in references_by_track.items()
+            in album_tracks
         ]
 
         references = []
@@ -99,10 +81,7 @@ def build_references(
             track_name,
             future,
         ) in enumerate(
-            zip(
-                references_by_track,
-                futures,
-            ),
+            zip(album_tracks, futures),
             start=1,
         ):
             reference_path = future.result()

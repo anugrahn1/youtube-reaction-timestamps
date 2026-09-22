@@ -49,8 +49,7 @@ def normalize_text(text: str) -> str:
 def search_album(
     artist: str,
     album: str,
-    tracklist: list[str],
-) -> dict[str, str]:
+) -> list[tuple[str, str]]:
     query = f"{artist} {album}"
 
     search_url = (
@@ -135,7 +134,7 @@ def search_album(
         check=True,
     )
 
-    album_entries = []
+    album_tracks = []
 
     for line in result.stdout.splitlines():
         line = line.strip()
@@ -153,68 +152,45 @@ def search_album(
 
         video_id, title = parts
 
-        album_entries.append(
-            {
-                "id": video_id,
-                "title": title,
-            }
+        album_tracks.append(
+            (
+                title,
+                f"https://www.youtube.com/watch?v="
+                f"{video_id}",
+            )
         )
 
     print(
-        f"Found {len(album_entries)} album tracks"
+        f"Found {len(album_tracks)} album tracks"
     )
 
-    if not album_entries:
+    if not album_tracks:
         raise ValueError(
             f"Could not extract tracks from "
             f"{artist} - {album}"
         )
 
-    normalized_tracklist = {
-        normalize_text(track): track
-        for track in tracklist
-    }
+    # Remove duplicate normalized titles while
+    # preserving the album's original order.
+    seen = set()
+    tracks = []
 
-    matched = {}
+    for title, youtube_url in album_tracks:
+        normalized_title = normalize_text(title)
 
-    for entry in album_entries:
-        normalized_title = normalize_text(
-            entry["title"]
+        if normalized_title in seen:
+            continue
+
+        seen.add(normalized_title)
+
+        tracks.append(
+            (
+                title,
+                youtube_url,
+            )
         )
 
-        if normalized_title in normalized_tracklist:
-            track_name = normalized_tracklist[
-                normalized_title
-            ]
-
-            matched[track_name] = (
-                f"https://www.youtube.com/watch?v="
-                f"{entry['id']}"
-            )
-
-    print(
-        f"Matched "
-        f"{len(matched)}/{len(tracklist)} "
-        f"tracks"
-    )
-
-    if not matched:
-        raise ValueError(
-            f"Could not match any tracks from "
-            f"{artist} - {album}"
-        )
-
-    print()
-    print("Matched tracks:")
-
-    for track_name in tracklist:
-        if track_name in matched:
-            print(
-                f"  {track_name} -> "
-                f"{matched[track_name]}"
-            )
-
-    return matched
+    return tracks
 
 
 def download_reference(
