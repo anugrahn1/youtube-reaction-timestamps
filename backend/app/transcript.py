@@ -2,7 +2,7 @@ from youtube_transcript_api import YouTubeTranscriptApi
 
 from app.models import TranscriptSegment
 
-from app.prompts import load_track_announcements_prompt
+from app.prompts import build_track_announcement_prompt
 
 def get_transcript(video_id: str) -> list[TranscriptSegment]:
     api = YouTubeTranscriptApi()
@@ -58,8 +58,8 @@ def get_segment_windows(transcript: list[TranscriptSegment], window_size: int = 
     return windows
 
 
-def build_model_input(transcript: list[TranscriptSegment]) -> str:
-    prompt = load_track_announcements_prompt()
+def build_model_input(transcript: list[TranscriptSegment], tracklist: list[str]) -> str:
+    prompt = build_track_announcement_prompt(tracklist)
     transcript_text = format_for_model(transcript)
 
     return f"{prompt}\n{transcript_text}"

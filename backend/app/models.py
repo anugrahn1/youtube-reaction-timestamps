@@ -15,3 +15,8 @@ class TrackAnnouncement(BaseModel):
 
 class TrackAnnouncements(BaseModel):
     announcements: list[TrackAnnouncement]
+
+
+class AlbumMetadata(BaseModel):
+    artist: str
+    album: str

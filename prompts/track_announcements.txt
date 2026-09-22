@@ -56,20 +56,4 @@ Return ONLY valid JSON matching this schema:
 ]
 }
 
-Official tracklist:
-
-1. Studio Addict
-2. Tokyo
-3. F&N
-4. The Truth
-5. Los Angeles
-6. Ye
-7. Interlude
-8. One Beer
-9. Boom Bap
-10. Slide Aht
-11. Black Truck Talking
-12. Love Hurts
-13. Just Landed
-
 Transcript:
