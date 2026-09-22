@@ -457,3 +457,25 @@ input {
         margin-left: 5px;
     }
 }
+
+.github-link {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.github-link:hover {
+    color: #d8d0c5;
+}
+
+.github-link svg {
+    flex-shrink: 0;
+}
+
+.result-actions button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}

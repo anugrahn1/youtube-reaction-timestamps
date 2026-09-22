@@ -2,6 +2,7 @@ import { useState } from "react";
 import YouTube from "react-youtube";
 import type { YouTubeProps } from "react-youtube";
 import type { YouTubeEvent } from "react-youtube";
+import { SiYoutube } from "react-icons/si";
 
 type Track = {
     track_number: number;
@@ -190,7 +191,8 @@ function AlbumResult({
                         )
                     }
                 >
-                    YouTube ↗
+                    <SiYoutube size={15} />
+                    <span>YouTube</span>
                 </button>
             </div>
         </section>

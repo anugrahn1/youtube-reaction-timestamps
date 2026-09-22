@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { SiGithub } from "react-icons/si";
 
 function Header() {
     return (
@@ -15,8 +16,14 @@ function Header() {
                     How it works
                 </Link>
 
-                <a href="#">
-                    GitHub ↗
+                <a
+                    className="github-link"
+                    href="https://github.com/anugrahn1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <SiGithub size={15} />
+                    <span>GitHub</span>
                 </a>
             </nav>
         </header>
