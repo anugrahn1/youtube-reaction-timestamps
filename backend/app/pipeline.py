@@ -2,7 +2,7 @@ from app.audio import download_audio
 from app.database import build_database
 from app.fingerprinting import find_track_timestamps
 from app.llm import find_album_metadata
-from app.references import search_album, normalize_text
+from app.references import search_album, normalize_text, get_album_tracks
 from app.reference_builder import build_references
 from app.youtube import extract_video_id, get_video_metadata
 
@@ -12,6 +12,7 @@ def get_thumbnail_url(youtube_url: str) -> str:
 
 def generate_timestamps(
     youtube_url: str,
+    album_url: str | None = None,
 ) -> dict:
     video_id = extract_video_id(youtube_url)
 
@@ -42,10 +43,15 @@ def generate_timestamps(
         f"Album: {artist} - {album}"
     )
 
-    album_tracks = search_album(
-        artist,
-        album,
-    )
+    if album_url:
+        album_tracks = get_album_tracks(
+            album_url,
+        )
+    else:
+        album_tracks = search_album(
+            artist,
+            album,
+        )
 
     print(
         f"Tracklist: {len(album_tracks)} tracks"

@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+import shutil
 
 
 AUDFPRINT_PATH = (
@@ -23,7 +24,7 @@ DATABASE_PATH = (
 WINDOW_SIZE = 30
 STEP = 15
 
-MIN_MATCH_DURATION = 10.0
+MIN_MATCH_DURATION = 6.5
 
 
 @dataclass
@@ -240,6 +241,8 @@ def find_track_timestamps(
         windows
     )
 
+    shutil.rmtree(window_dir)
+
     print(
         f"Audfprint completed in "
         f"{perf_counter() - start:.2f}s"
@@ -287,5 +290,7 @@ def find_track_timestamps(
         f"Total fingerprinting time: "
         f"{perf_counter() - total_start:.2f}s"
     )
+
+    audio_path.unlink()
 
     return detected_tracks

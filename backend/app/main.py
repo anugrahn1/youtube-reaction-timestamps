@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.pipeline import generate_timestamps
+from app.references import search_albums
 
 app = FastAPI()
 
@@ -19,5 +20,22 @@ def root():
 
 
 @app.post("/timestamps")
-def timestamps(url: str):
-    return generate_timestamps(url)
+def timestamps(
+    url: str,
+    album_url: str | None = None,
+):
+    return generate_timestamps(
+        url,
+        album_url,
+    )
+
+
+@app.get("/albums")
+def albums(
+    artist: str,
+    album: str,
+):
+    return search_albums(
+        artist,
+        album,
+    )

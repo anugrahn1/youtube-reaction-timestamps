@@ -56,6 +56,55 @@ def sanitize_filename(
     ).strip()
 
 
+def get_album_tracks(
+    album_url: str,
+) -> list[tuple[str, str]]:
+    command = [
+        "yt-dlp",
+        "--flat-playlist",
+        "--print",
+        "%(id)s\t%(title)s",
+        "--cookies-from-browser",
+        "chrome",
+        album_url,
+    ]
+
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    album_tracks = []
+
+    for line in result.stdout.splitlines():
+        line = line.strip()
+
+        if not line:
+            continue
+
+        parts = line.split("\t", maxsplit=1)
+
+        if len(parts) != 2:
+            continue
+
+        video_id, title = parts
+
+        album_tracks.append(
+            (
+                title,
+                f"https://www.youtube.com/watch?v={video_id}",
+            )
+        )
+
+    if not album_tracks:
+        raise ValueError(
+            f"Could not extract tracks from {album_url}"
+        )
+
+    return album_tracks
+
 def search_album(
     artist: str,
     album: str,
