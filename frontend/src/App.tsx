@@ -1,8 +1,14 @@
 import { useState } from "react";
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+} from "react-router-dom";
 
 import Header from "./components/Header";
 import Generator from "./components/Generator";
 import AlbumResult from "./components/AlbumResult";
+import HowItWorks from "./components/HowItWorks";
 
 type Track = {
     track_number: number;
@@ -19,7 +25,7 @@ type TimestampResult = {
     timestamps: Track[];
 };
 
-function App() {
+function Home() {
     const [result, setResult] =
         useState<TimestampResult | null>(() => {
             const saved = localStorage.getItem(
@@ -45,9 +51,7 @@ function App() {
     }
 
     return (
-        <div className="page">
-            <Header />
-
+        <>
             <Generator
                 onResult={handleResult}
             />
@@ -62,7 +66,29 @@ function App() {
                     timestamps={result.timestamps}
                 />
             )}
-        </div>
+        </>
+    );
+}
+
+function App() {
+    return (
+        <BrowserRouter>
+            <div className="page">
+                <Header />
+
+                <Routes>
+                    <Route
+                        path="/"
+                        element={<Home />}
+                    />
+
+                    <Route
+                        path="/how-it-works"
+                        element={<HowItWorks />}
+                    />
+                </Routes>
+            </div>
+        </BrowserRouter>
     );
 }
 

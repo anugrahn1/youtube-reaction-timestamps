@@ -37,8 +37,14 @@ input {
 }
 
 .logo {
+    color: #e9e2d7;
+    text-decoration: none;
     font-size: 15px;
     font-weight: 600;
+}
+
+.logo:hover {
+    color: #e9e2d7;
 }
 
 .nav {
@@ -295,4 +301,159 @@ input {
     color: #dcd4c9;
     font-size: 13px;
     line-height: 1.4;
+}
+
+.how-it-works {
+    padding-bottom: 80px;
+}
+
+.how-hero {
+    max-width: 680px;
+    padding-top: 70px;
+    padding-bottom: 70px;
+}
+
+.how-hero h1 {
+    margin: 0;
+    font-family: "Playfair Display", serif;
+    font-size: 39px;
+    line-height: 1.12;
+    font-weight: 500;
+    letter-spacing: -1px;
+}
+
+.how-hero p {
+    max-width: 570px;
+    margin: 22px 0 0;
+    color: #817a72;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.how-section {
+    display: grid;
+    grid-template-columns: 45px 1fr;
+    gap: 20px;
+    padding: 48px 0;
+    border-top: 1px solid #302d29;
+}
+
+.section-label {
+    padding-top: 5px;
+    color: #a98765;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.section-content {
+    max-width: 700px;
+}
+
+.section-content h2 {
+    margin: 0;
+    font-family: "Playfair Display", serif;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.4px;
+}
+
+.section-content p {
+    max-width: 650px;
+    margin: 14px 0 0;
+    color: #817a72;
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+
+
+.window-explanation {
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #302d29;
+    color: #625d57;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.formula {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 27px;
+    padding: 20px;
+    background: #211f1d;
+    border: 1px solid #302d29;
+    border-radius: 7px;
+    color: #a9a198;
+    font-size: 12px;
+}
+
+.formula-symbol {
+    color: #a98765;
+    font-size: 18px;
+}
+
+.formula strong {
+    color: #dcd4c9;
+    font-weight: 500;
+}
+
+.how-final {
+    padding-bottom: 20px;
+}
+
+.simple-pipeline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 27px;
+    padding: 18px;
+    border-top: 1px solid #302d29;
+    border-bottom: 1px solid #302d29;
+    overflow-x: auto;
+}
+
+.simple-pipeline div {
+    flex-shrink: 0;
+    color: #dcd4c9;
+    font-size: 11px;
+}
+
+.simple-pipeline span {
+    flex-shrink: 0;
+    color: #a98765;
+    font-size: 16px;
+}
+
+@media (max-width: 650px) {
+    .how-hero {
+        padding-top: 45px;
+        padding-bottom: 50px;
+    }
+
+    .how-hero h1 {
+        font-size: 31px;
+    }
+
+    .how-section {
+        grid-template-columns: 35px 1fr;
+        gap: 10px;
+    }
+
+    .formula {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .simple-pipeline {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .simple-pipeline span {
+        transform: rotate(90deg);
+        margin-left: 5px;
+    }
 }

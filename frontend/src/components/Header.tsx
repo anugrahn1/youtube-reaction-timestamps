@@ -1,13 +1,23 @@
+import { Link } from "react-router-dom";
+
 function Header() {
     return (
         <header className="header">
-            <div className="logo">
+            <Link
+                className="logo"
+                to="/"
+            >
                 Reaction Timestamps
-            </div>
+            </Link>
 
             <nav className="nav">
-                <a href="#">How it works</a>
-                <a href="#">GitHub ↗</a>
+                <Link to="/how-it-works">
+                    How it works
+                </Link>
+
+                <a href="#">
+                    GitHub ↗
+                </a>
             </nav>
         </header>
     );
