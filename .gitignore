@@ -4,3 +4,15 @@ __pycache__/
 
 # Local test scripts
 test*.py
+
+# Downloaded audio
+backend/audio/
+
+# Local fingerprinting tools and generated data
+backend/audio-test/audfprint/
+backend/audio-test/audfprint-db/
+backend/audio-test/references/
+backend/audio-test/windows/
+
+# Local audio/fingerprinting test data
+backend/audio-test/

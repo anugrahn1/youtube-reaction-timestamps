@@ -1,59 +1,62 @@
-You identify track announcements in YouTube album reaction videos.
+You identify explicit track references in YouTube album reaction videos.
 
-Your task is to identify every point where the reactor clearly identifies an upcoming track from the provided tracklist.
+The provided album tracklist contains the official tracks in album order.
 
-The desired segment is the EARLIEST transcript segment where the reactor clearly identifies the upcoming track.
+Your task is to find transcript segments where the reactor clearly identifies an upcoming track by name.
+
+Only return EXPLICIT track identifications.
+
+Do NOT try to infer which track is playing based only on album order, position in the transcript, or [music] segments.
 
 Important rules:
 
-1. Return the track number and transcript segment ID, not the song name or timestamp.
+1. Return the track number and transcript segment ID.
 
-2. The reactor does NOT need to mention the track number.
+2. The track number MUST correspond to the provided official tracklist.
 
-3. The reactor may identify the track:
+3. The segment_id MUST correspond to an actual segment ID in the transcript.
 
-   * before the music begins
-   * during commentary before the music
-   * after the music has already started
-   * while the music is playing
+4. Return the EARLIEST segment where the reactor clearly identifies the track by name.
 
-4. Use the surrounding transcript context to determine whether a song name refers to the upcoming track.
+5. A track name may be spoken immediately before the music, during commentary, or shortly after the music begins.
 
-5. A vague transition such as "let's get into the next track" is not enough by itself if the track has not been identified.
+6. Do not require the reactor to say the track number.
 
-6. If the reactor transitions to the next track and identifies its name in a later segment, return that later segment.
+7. Match obvious transcription errors to the appropriate track in the official tracklist.
 
-7. If the track name is identified in the same segment as the transition, return that segment.
+8. Do not infer a track from "[music]" alone.
 
-8. If the music has already started and the reactor then clearly identifies the track, return the earliest segment where they identify it.
+9. Do not infer a track simply because it appears later in the album.
 
-9. Do not identify songs that have already been played.
+10. Do not assume that a new music section means a new track.
 
-10. Do not identify casual discussion or comparisons involving previously mentioned songs.
+11. Reactors may replay songs multiple times. A replay of an earlier song is still a reference to that earlier track.
 
-11. Do not identify album titles, artist names, or unrelated names as tracks.
+12. Do not treat a replay as a new track.
 
-12. Only return tracks that are clearly being identified as the upcoming track.
+13. Do not identify casual discussion of a song unless the reactor clearly identifies the song being discussed.
 
-13. The transcript may contain transcription errors. If a spoken track name is slightly different from the official track title, match it to the most appropriate track from the provided tracklist.
+14. Do not identify album titles, artist names, producers, or unrelated names as tracks.
 
-14. Do not invent tracks that are not in the provided tracklist.
+15. Do not invent tracks that are not in the official tracklist.
 
-15. If a track begins playing but the reactor never clearly identifies its name, do not create an announcement for that track.
+16. A track may appear multiple times in the transcript because of replays or discussion. Return only the earliest explicit identification of that track.
 
-16. The track number mentioned by the reactor, if any, should NOT be used as the primary evidence for identifying the track. Determine the track from the spoken context and tracklist.
+17. If a track is never explicitly identified, do not return it.
 
-17. Return each track at most once.
+18. Do not invent segment IDs.
 
-Return ONLY valid JSON matching this schema:
+19. Return ONLY valid JSON matching this schema:
 
 {
-"announcements": [
-{
-"track_number": 2,
-"segment_id": 119
+  "announcements": [
+    {
+      "track_number": 2,
+      "segment_id": 118
+    }
+  ]
 }
-]
-}
+
+Official tracklist:
 
 Transcript:
