@@ -46,6 +46,16 @@ def normalize_text(text: str) -> str:
     return text.strip()
 
 
+def sanitize_filename(
+    track_name: str,
+) -> str:
+    return re.sub(
+        r'[\\/:*?"<>|]',
+        " - ",
+        track_name,
+    ).strip()
+
+
 def search_album(
     artist: str,
     album: str,
@@ -202,9 +212,13 @@ def download_reference(
         exist_ok=True,
     )
 
+    safe_track_name = sanitize_filename(
+        track_name
+    )
+
     output_path = (
         REFERENCE_DIR
-        / f"{track_name}.%(ext)s"
+        / f"{safe_track_name}.%(ext)s"
     )
 
     options = {
@@ -223,12 +237,12 @@ def download_reference(
 
     downloaded_path = (
         REFERENCE_DIR
-        / f"{track_name}.{info['ext']}"
+        / f"{safe_track_name}.{info['ext']}"
     )
 
     wav_path = (
         REFERENCE_DIR
-        / f"{track_name}.wav"
+        / f"{safe_track_name}.wav"
     )
 
     subprocess.run(

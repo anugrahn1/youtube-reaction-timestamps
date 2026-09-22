@@ -6,6 +6,7 @@ import yt_dlp
 from app.references import (
     search_album,
     download_reference,
+    sanitize_filename,
 )
 
 
@@ -23,8 +24,13 @@ def build_reference(
     track_name: str,
     youtube_url: str,
 ) -> Path:
+    safe_track_name = sanitize_filename(
+        track_name
+    )
+
     reference_path = (
-        REFERENCE_DIR / f"{track_name}.wav"
+        REFERENCE_DIR
+        / f"{safe_track_name}.wav"
     )
 
     if reference_path.exists():

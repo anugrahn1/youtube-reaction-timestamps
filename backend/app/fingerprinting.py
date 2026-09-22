@@ -23,7 +23,7 @@ DATABASE_PATH = (
 WINDOW_SIZE = 30
 STEP = 15
 
-MIN_MATCH_DURATION = 3.0
+MIN_MATCH_DURATION = 10.0
 
 
 @dataclass
@@ -262,8 +262,6 @@ def find_track_timestamps(
         if match.match_duration < MIN_MATCH_DURATION:
             continue
 
-        if match.track in detected_tracks:
-            continue
 
         detection_time = (
             match.window_start
@@ -274,6 +272,12 @@ def find_track_timestamps(
             detection_time
             - match.reference_start
         )
+
+        if estimated_start < 0:
+            continue
+
+        if match.track in detected_tracks:
+            continue
 
         detected_tracks[
             match.track

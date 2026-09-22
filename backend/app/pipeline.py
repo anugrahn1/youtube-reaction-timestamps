@@ -2,7 +2,7 @@ from app.audio import download_audio
 from app.database import build_database
 from app.fingerprinting import find_track_timestamps
 from app.llm import find_album_metadata
-from app.references import search_album
+from app.references import search_album, normalize_text
 from app.reference_builder import build_references
 from app.youtube import extract_video_id, get_video_metadata
 
@@ -74,16 +74,29 @@ def generate_timestamps(
         album_tracks,
         start=1,
     ):
-        if track_name not in detected_tracks:
+        normalized_track_name = normalize_text(
+            track_name
+        )
+
+        detected_track = None
+
+        for detected_name, timestamp in (
+            detected_tracks.items()
+        ):
+            if normalize_text(
+                detected_name
+            ) == normalized_track_name:
+                detected_track = timestamp
+                break
+
+        if detected_track is None:
             continue
 
         timestamps.append(
             {
                 "track_number": track_number,
                 "track": track_name,
-                "timestamp": detected_tracks[
-                    track_name
-                ],
+                "timestamp": detected_track,
             }
         )
 
