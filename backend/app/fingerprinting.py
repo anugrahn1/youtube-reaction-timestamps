@@ -1,7 +1,9 @@
 from dataclasses import dataclass
+from time import perf_counter
 from pathlib import Path
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 
 AUDFPRINT_PATH = (
@@ -19,7 +21,7 @@ DATABASE_PATH = (
 )
 
 WINDOW_SIZE = 30
-STEP = 15
+STEP = 25
 
 MIN_MATCH_DURATION = 2.0
 
@@ -57,6 +59,36 @@ def get_audio_duration(
     )
 
 
+def create_window(
+    audio_path: Path,
+    start: int,
+    window_dir: Path,
+) -> Path:
+    window_path = (
+        window_dir
+        / f"window_{start}.wav"
+    )
+
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-ss",
+            str(start),
+            "-i",
+            str(audio_path),
+            "-t",
+            str(WINDOW_SIZE),
+            str(window_path),
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=True,
+    )
+
+    return window_path
+
+
 def create_windows(
     audio_path: Path,
     duration: float,
@@ -67,36 +99,25 @@ def create_windows(
         exist_ok=True,
     )
 
-    windows = []
-
-    for start in range(
+    starts = range(
         0,
         int(duration),
         STEP,
-    ):
-        window_path = (
-            window_dir
-            / f"window_{start}.wav"
-        )
+    )
 
-        subprocess.run(
-            [
-                "ffmpeg",
-                "-y",
-                "-ss",
-                str(start),
-                "-i",
-                str(audio_path),
-                "-t",
-                str(WINDOW_SIZE),
-                str(window_path),
-            ],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=True,
+    with ThreadPoolExecutor(
+        max_workers=8,
+    ) as executor:
+        windows = list(
+            executor.map(
+                lambda start: create_window(
+                    audio_path,
+                    start,
+                    window_dir,
+                ),
+                starts,
+            )
         )
-
-        windows.append(window_path)
 
     return windows
 
@@ -111,6 +132,8 @@ def match_windows(
         "--dbase",
         str(DATABASE_PATH),
         "--find-time-range",
+        "--ncores",
+        "8",
     ]
 
     command.extend(
@@ -179,24 +202,17 @@ def parse_matches(
     return matches
 
 
-def find_track_timestamps(
-    audio_path: Path,
-) -> dict[str, float]:
-    duration = get_audio_duration(
-        audio_path
-    )
+def find_track_timestamps(audio_path: Path) -> dict[str, float]:
+    total_start = perf_counter()
 
-    window_dir = (
-        audio_path.parent
-        / "fingerprint-windows"
-    )
+    duration = get_audio_duration(audio_path)
 
-    print(
-        f"Reaction duration: "
-        f"{duration:.1f}s"
-    )
+    window_dir = audio_path.parent / "fingerprint-windows"
+
+    print(f"Reaction duration: {duration:.1f}s")
 
     print("Creating windows...")
+    start = perf_counter()
 
     windows = create_windows(
         audio_path,
@@ -205,36 +221,33 @@ def find_track_timestamps(
     )
 
     print(
-        f"Created {len(windows)} windows."
+        f"Created {len(windows)} windows "
+        f"in {perf_counter() - start:.2f}s"
     )
 
     print("Running audfprint...")
+    start = perf_counter()
 
-    output = match_windows(
-        windows
-    )
-
-    matches = parse_matches(
-        output
-    )
+    output = match_windows(windows)
 
     print(
-        f"Found {len(matches)} raw matches."
+        f"Audfprint completed in "
+        f"{perf_counter() - start:.2f}s"
     )
 
-    detected_tracks: dict[
-        str,
-        float,
-    ] = {}
+    start = perf_counter()
 
-    # Audfprint processes the windows
-    # chronologically. Keep the first
-    # valid match for each track.
+    matches = parse_matches(output)
+
+    print(
+        f"Parsed {len(matches)} matches "
+        f"in {perf_counter() - start:.2f}s"
+    )
+
+    detected_tracks = {}
+
     for match in matches:
-        if (
-            match.match_duration
-            < MIN_MATCH_DURATION
-        ):
+        if match.match_duration < MIN_MATCH_DURATION:
             continue
 
         if match.track in detected_tracks:
@@ -250,8 +263,11 @@ def find_track_timestamps(
             - match.reference_start
         )
 
-        detected_tracks[
-            match.track
-        ] = estimated_start
+        detected_tracks[match.track] = estimated_start
+
+    print(
+        f"Total fingerprinting time: "
+        f"{perf_counter() - total_start:.2f}s"
+    )
 
     return detected_tracks

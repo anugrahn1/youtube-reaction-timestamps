@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yt_dlp
@@ -15,8 +16,47 @@ REFERENCE_DIR = (
     / "references"
 )
 
-
 MAX_RETRIES = 5
+MAX_WORKERS = 8
+
+
+def build_reference(
+    artist: str,
+    album: str,
+    track_name: str,
+) -> Path:
+    reference_path = (
+        REFERENCE_DIR / f"{track_name}.wav"
+    )
+
+    if reference_path.exists():
+        return reference_path
+
+    youtube_url = search_reference(
+        artist,
+        album,
+        track_name,
+    )
+
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            return download_reference(
+                track_name,
+                youtube_url,
+            )
+
+        except yt_dlp.utils.DownloadError as error:
+            if attempt == MAX_RETRIES:
+                raise RuntimeError(
+                    f"Failed to download "
+                    f"{track_name} after "
+                    f"{MAX_RETRIES} attempts."
+                ) from error
+
+    raise RuntimeError(
+        f"Failed to build reference "
+        f"for {track_name}"
+    )
 
 
 def build_references(
@@ -33,78 +73,39 @@ def build_references(
         album,
     )
 
-    print(f"Found {len(tracks)} tracks.")
-    print()
+    print(
+        f"Found {len(tracks)} tracks.\n"
+    )
 
-    references = []
+    total = len(tracks)
 
-    for index, track_name in enumerate(
-        tracks,
-        start=1,
-    ):
-        print(
-            f"[{index}/{len(tracks)}] "
-            f"{track_name}"
-        )
+    with ThreadPoolExecutor(
+        max_workers=MAX_WORKERS,
+    ) as executor:
+        futures = [
+            executor.submit(
+                build_reference,
+                artist,
+                album,
+                track_name,
+            )
+            for track_name in tracks
+        ]
 
-        reference_path = (
-            REFERENCE_DIR
-            / f"{track_name}.wav"
-        )
+        references = []
 
-        if reference_path.exists():
+        for index, (track_name, future) in enumerate(
+            zip(tracks, futures),
+            start=1,
+        ):
+            reference_path = future.result()
+
             print(
-                f"Reference already exists: "
-                f"{reference_path}"
-            )
-            print()
-
-            references.append(
-                reference_path
+                f"[{index}/{total}] "
+                f"{track_name}: "
+                f"{reference_path.name}"
             )
 
-            continue
-
-        youtube_url = search_reference(
-            artist,
-            album,
-            track_name,
-        )
-
-        for attempt in range(1, MAX_RETRIES + 1):
-            try:
-                reference_path = download_reference(
-                    track_name,
-                    youtube_url,
-                )
-
-                references.append(
-                    reference_path
-                )
-
-                print(
-                    f"Saved reference: "
-                    f"{reference_path}"
-                )
-                print()
-
-                break
-
-            except yt_dlp.utils.DownloadError as error:
-                print(
-                    f"Download failed "
-                    f"(attempt {attempt}/{MAX_RETRIES})."
-                )
-                print(error)
-
-                if attempt == MAX_RETRIES:
-                    raise RuntimeError(
-                        f"Failed to download "
-                        f"{track_name} after "
-                        f"{MAX_RETRIES} attempts."
-                    ) from error
-
-                print("Retrying...")
-                print()
+            references.append(reference_path)
 
     return references

@@ -13,6 +13,17 @@ REFERENCE_DIR = (
 )
 
 
+class QuietLogger:
+    def debug(self, message):
+        pass
+
+    def warning(self, message):
+        pass
+
+    def error(self, message):
+        pass
+
+
 def normalize_text(text: str) -> str:
     text = text.lower()
 
@@ -49,6 +60,7 @@ def search_reference(
     options = {
         "quiet": True,
         "no_warnings": True,
+        "logger": QuietLogger(),
         "extract_flat": True,
         "cookiesfrombrowser": ("chrome",),
     }
@@ -187,6 +199,7 @@ def download_reference(
         "outtmpl": str(output_path),
         "quiet": True,
         "no_warnings": True,
+        "logger": QuietLogger(),
     }
 
     with yt_dlp.YoutubeDL(options) as ydl:
