@@ -9,11 +9,12 @@ def get_transcript(video_id: str) -> list[TranscriptSegment]:
 
     return [
         TranscriptSegment(
+            id=i,
             start=segment.start,
             duration=segment.duration,
             text=segment.text,
         )
-        for segment in transcript
+        for i, segment in enumerate(transcript)
     ]
 
 
@@ -29,6 +30,6 @@ def format_transcript(transcript: list[TranscriptSegment]) -> str:
 
     for segment in transcript:
         timestamp = format_timestamp(segment.start)
-        lines.append(f"[{timestamp}] {segment.text}")
+        lines.append(f"[{segment.id}] [{timestamp}] {segment.text}")
 
     return "\n".join(lines)
