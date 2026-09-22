@@ -10,7 +10,7 @@ class TranscriptSegment:
 
 
 class TrackAnnouncement(BaseModel):
-    song: str
+    track_number: int
     segment_id: int
 
 class TrackAnnouncements(BaseModel):
