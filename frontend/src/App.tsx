@@ -10,6 +10,10 @@ import Generator from "./components/Generator";
 import AlbumResult from "./components/AlbumResult";
 import HowItWorks from "./components/HowItWorks";
 
+const API_URL =
+    import.meta.env.VITE_API_URL ||
+    "http://127.0.0.1:8000";
+
 type Track = {
     track_number: number;
     track: string;
@@ -84,7 +88,7 @@ function Home() {
                   )}`;
 
             const response = await fetch(
-                `http://127.0.0.1:8000/timestamps${query}`,
+                `${API_URL}/timestamps${query}`,
                 {
                     method: "POST",
                 }
@@ -128,7 +132,7 @@ function Home() {
 
         try {
             const response = await fetch(
-                `http://127.0.0.1:8000/album?url=${encodeURIComponent(
+                `${API_URL}/album?url=${encodeURIComponent(
                     youtubeUrl
                 )}&album_url=${encodeURIComponent(
                     albumUrl
