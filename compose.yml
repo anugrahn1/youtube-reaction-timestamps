@@ -1,0 +1,10 @@
+services:
+  backend:
+    platform: linux/amd64
+    env_file:
+      - .env
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
