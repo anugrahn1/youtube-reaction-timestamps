@@ -3,35 +3,54 @@ import { useState } from "react";
 type Track = {
     track_number: number;
     track: string;
-    timestamp: number;
 };
 
-type TimestampResult = {
+type AlbumResult = {
     video_id: string;
+    video_title: string;
     artist: string;
     album: string;
-    timestamps: Track[];
+    album_art_url: string | null;
+    track_count: number;
+    album_url: string | null;
+    tracks: Track[];
 };
 
 type GeneratorProps = {
-    onResult: (data: TimestampResult) => void;
+    onAlbum: (data: AlbumResult) => void;
 };
 
-function Generator({ onResult }: GeneratorProps) {
+function Generator({
+    onAlbum,
+}: GeneratorProps) {
     const [url, setUrl] = useState(
-        () => localStorage.getItem("youtube-url") || ""
+        () =>
+            localStorage.getItem(
+                "youtube-url"
+            ) || ""
     );
-    const [message, setMessage] = useState("");
-    const [loading, setLoading] = useState(false);
+
+    const [message, setMessage] =
+        useState("");
+
+    const [loading, setLoading] =
+        useState(false);
 
     async function handleSubmit() {
         if (!url.trim()) {
-            setMessage("Please paste a YouTube URL.");
+            setMessage(
+                "Please paste a YouTube URL."
+            );
             return;
         }
 
-        if (!url.includes("youtube.com") && !url.includes("youtu.be")) {
-            setMessage("Please enter a valid YouTube URL.");
+        if (
+            !url.includes("youtube.com") &&
+            !url.includes("youtu.be")
+        ) {
+            setMessage(
+                "Please enter a valid YouTube URL."
+            );
             return;
         }
 
@@ -41,40 +60,59 @@ function Generator({ onResult }: GeneratorProps) {
         );
 
         setLoading(true);
-        setMessage("Finding timestamps...");
+        setMessage(
+            "Identifying the album..."
+        );
 
         try {
             const response = await fetch(
-                `http://127.0.0.1:8000/timestamps?url=${encodeURIComponent(url)}`,
+                `http://127.0.0.1:8000/album?url=${encodeURIComponent(
+                    url
+                )}`,
                 {
                     method: "POST",
                 }
             );
 
-            const data = await response.json();
+            const data =
+                await response.json();
 
-            console.log("Status:", response.status);
-            console.log("Response:", data);
+            if (!response.ok) {
+                throw new Error(
+                    data.detail ||
+                        "Failed to identify album."
+                );
+            }
 
-            onResult(data);
+            onAlbum(data);
 
-            setLoading(false);
-            setMessage("Finished!");
+            setMessage(
+                "Album identified. Confirm the album below."
+            );
         } catch (error) {
-            console.error("Request failed:", error);
+            console.error(
+                "Request failed:",
+                error
+            );
 
+            setMessage(
+                "Something went wrong."
+            );
+        } finally {
             setLoading(false);
-            setMessage("Something went wrong.");
         }
     }
 
     return (
         <section className="generator-section">
             <div className="intro">
-                <h1>Find the songs in a reaction.</h1>
+                <h1>
+                    Find the songs in a reaction.
+                </h1>
 
                 <p>
-                    Paste a YouTube reaction video and get the timestamps.
+                    Paste a YouTube reaction
+                    video and get the timestamps.
                 </p>
             </div>
 
@@ -84,7 +122,11 @@ function Generator({ onResult }: GeneratorProps) {
                     type="text"
                     placeholder="Paste a YouTube URL..."
                     value={url}
-                    onChange={(event) => setUrl(event.target.value)}
+                    onChange={(event) =>
+                        setUrl(
+                            event.target.value
+                        )
+                    }
                 />
 
                 <button
@@ -92,14 +134,21 @@ function Generator({ onResult }: GeneratorProps) {
                     onClick={handleSubmit}
                     disabled={loading}
                 >
-                    {loading ? "Finding..." : "Find timestamps"}
+                    {loading
+                        ? "Identifying..."
+                        : "Find timestamps"}
                 </button>
             </div>
 
-            {message && <div className="message">{message}</div>}
+            {message && (
+                <div className="message">
+                    {message}
+                </div>
+            )}
 
             <div className="example">
-                Works best with full album reactions.
+                Works best with full album
+                reactions.
             </div>
         </section>
     );

@@ -23,11 +23,18 @@ input {
     font: inherit;
 }
 
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
 .page {
     width: min(850px, calc(100% - 36px));
     margin: 0 auto;
     padding-bottom: 80px;
 }
+
+
+/* Header */
 
 .header {
     display: flex;
@@ -63,34 +70,56 @@ input {
     color: #d8d0c5;
 }
 
+.github-link {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.github-link:hover {
+    color: #d8d0c5;
+}
+
+.github-link svg {
+    flex-shrink: 0;
+}
+
+
+/* Generator */
+
 .generator-section {
     padding-top: 48px;
 }
 
 .intro h1 {
-    margin: 0 0 7px;
+    margin: 0 0 8px;
     font-family: "Playfair Display", serif;
     font-size: 31px;
     font-weight: 500;
     letter-spacing: -0.7px;
+    line-height: 1.2;
 }
 
 .intro p {
     margin: 0;
     color: #817a72;
     font-size: 14px;
+    line-height: 1.5;
 }
 
 .generator-form {
     display: flex;
-    gap: 9px;
-    margin-top: 25px;
+    gap: 8px;
+    margin-top: 24px;
 }
 
 .url-input {
     flex: 1;
     min-width: 0;
-    padding: 14px 15px;
+    height: 44px;
+    padding: 0 14px;
 
     background: #211f1d;
     border: 1px solid #383430;
@@ -111,7 +140,8 @@ input {
 }
 
 .generate-button {
-    padding: 0 19px;
+    height: 44px;
+    padding: 0 18px;
 
     border: 0;
     border-radius: 7px;
@@ -122,6 +152,7 @@ input {
     font-size: 13px;
     font-weight: 600;
 
+    white-space: nowrap;
     cursor: pointer;
 }
 
@@ -129,14 +160,29 @@ input {
     background: #d1a97e;
 }
 
+.generate-button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.message {
+    margin-top: 10px;
+    color: #817a72;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 .example {
-    margin-top: 9px;
+    margin-top: 8px;
     color: #5f5a55;
     font-size: 11px;
 }
 
+
+/* Album result */
+
 .album-result {
-    margin-top: 45px;
+    margin-top: 44px;
     padding: 22px;
 
     background: #1d1b19;
@@ -144,127 +190,12 @@ input {
     border-radius: 9px;
 }
 
-.album-header {
-    display: flex;
-    gap: 17px;
-    align-items: center;
-}
 
-.album-cover {
-    width: 82px;
-    height: 82px;
-    flex-shrink: 0;
-    background: #302b26;
-    border-radius: 5px;
-    object-fit: cover;
-}
-
-.album-artist {
-    margin-bottom: 3px;
-
-    color: #817a72;
-    font-size: 12px;
-}
-
-.album-info h2 {
-    margin: 0;
-
-    font-family: "Playfair Display", serif;
-    font-size: 23px;
-    font-weight: 500;
-}
-
-.track-count {
-    margin-top: 5px;
-    color: #625d57;
-    font-size: 11px;
-}
-
-.track-list {
-    margin-top: 24px;
-    border-top: 1px solid #302d29;
-}
-
-.track {
-    width: 100%;
-    text-align: left;
-    font-family: inherit;
-
-    display: grid;
-    grid-template-columns: 35px 55px 1fr;
-    align-items: center;
-    padding: 11px 5px;
-    border: 0;
-    border-bottom: 1px solid #292724;
-    background: transparent;
-
-    font-size: 13px;
-    color: inherit;
-    cursor: pointer;
-}
-
-.track:hover .track-time {
-    color: #c79a6b;
-}
-.track-number {
-    color: #625d57;
-    font-size: 11px;
-}
-
-.track-time {
-    color: #a98765;
-    font-size: 12px;
-}
-
-.track-name {
-    color: #dcd4c9;
-}
-
-.result-note {
-    margin-top: 13px;
-
-    color: #625d57;
-    font-size: 11px;
-}
-
-.result-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 18px;
-}
-
-.result-actions button {
-    padding: 8px 12px;
-
-    background: transparent;
-    border: 1px solid #3a3631;
-    border-radius: 6px;
-
-    color: #9b9389;
-    font-size: 11px;
-
-    cursor: pointer;
-}
-
-.result-actions button:hover {
-    border-color: #62584d;
-    color: #dcd4c9;
-}
-
-.message {
-    margin-top: 12px;
-    color: #817a72;
-    font-size: 12px;
-}
-
-.generate-button:disabled {
-    opacity: 0.55;
-    cursor: default;
-}
+/* Reaction video */
 
 .reaction-video {
-    padding-bottom: 21px;
-    margin-bottom: 21px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
     border-bottom: 1px solid #302d29;
 }
 
@@ -300,8 +231,300 @@ input {
     margin-top: 10px;
     color: #dcd4c9;
     font-size: 13px;
-    line-height: 1.4;
+    line-height: 1.45;
 }
+
+
+/* Album header */
+
+.album-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.album-cover {
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+
+    background: #302b26;
+    border-radius: 5px;
+
+    object-fit: cover;
+}
+
+.album-info {
+    min-width: 0;
+}
+
+.album-artist {
+    margin-bottom: 3px;
+    color: #817a72;
+    font-size: 12px;
+}
+
+.album-info h2 {
+    margin: 0;
+    font-family: "Playfair Display", serif;
+    font-size: 23px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.track-count {
+    margin-top: 5px;
+    color: #625d57;
+    font-size: 11px;
+}
+
+
+/* Album confirmation */
+
+.album-confirmation {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #302d29;
+}
+
+.album-confirmation p {
+    margin: 0;
+    color: #9b9389;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.album-track-preview {
+    margin-top: 10px;
+    color: #625d57;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+
+/* Album actions */
+
+.confirm-album-button {
+    display: block;
+    margin-top: 12px;
+    height: 36px;
+    padding: 0 14px;
+
+    border: 1px solid #4a4037;
+    border-radius: 6px;
+
+    background: #292521;
+    color: #dcd4c9;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.confirm-album-button:hover {
+    border-color: #6b5b4b;
+    background: #302b26;
+}
+
+.change-album-button {
+    display: block;
+    margin-top: 10px;
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+
+    color: #817a72;
+    font-size: 11px;
+
+    cursor: pointer;
+}
+
+.change-album-button:hover {
+    color: #c79a6b;
+}
+
+
+/* Change album form */
+
+.change-album-form {
+    display: flex;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.change-album-form input {
+    width: 280px;
+    min-width: 0;
+    height: 34px;
+    padding: 0 9px;
+
+    background: #211f1d;
+    border: 1px solid #383430;
+    border-radius: 5px;
+
+    color: #dcd4c9;
+    font-size: 11px;
+
+    outline: none;
+}
+
+.change-album-form input:focus {
+    border-color: #71604d;
+}
+
+.change-album-form input::placeholder {
+    color: #625d57;
+}
+
+.change-album-form button {
+    height: 34px;
+    padding: 0 11px;
+
+    border: 1px solid #3a3631;
+    border-radius: 5px;
+
+    background: transparent;
+    color: #9b9389;
+
+    font-size: 11px;
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+.change-album-form button:hover {
+    border-color: #62584d;
+    color: #dcd4c9;
+}
+
+
+/* Processing */
+
+.processing-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 12px;
+
+    color: #c79a6b;
+    font-size: 11px;
+}
+
+.processing-message::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+
+    border: 1px solid #8e6d4c;
+    border-top-color: #c79a6b;
+    border-radius: 50%;
+
+    animation: processing-spin 0.8s linear infinite;
+}
+
+@keyframes processing-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Track list */
+
+.track-list {
+    margin-top: 24px;
+    border-top: 1px solid #302d29;
+}
+
+.track {
+    display: grid;
+    grid-template-columns: 35px 55px minmax(0, 1fr);
+    align-items: center;
+
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 5px;
+
+    border: 0;
+    border-bottom: 1px solid #292724;
+    background: transparent;
+
+    text-align: left;
+    font-family: inherit;
+    font-size: 13px;
+    color: inherit;
+
+    cursor: pointer;
+}
+
+.track:hover .track-time {
+    color: #c79a6b;
+}
+
+.track-number {
+    color: #625d57;
+    font-size: 11px;
+}
+
+.track-time {
+    color: #a98765;
+    font-size: 12px;
+}
+
+.track-name {
+    min-width: 0;
+    overflow: hidden;
+
+    color: #dcd4c9;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Result footer */
+
+.result-note {
+    margin-top: 13px;
+    color: #625d57;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.result-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.result-actions button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    height: 34px;
+    padding: 0 12px;
+
+    background: transparent;
+    border: 1px solid #3a3631;
+    border-radius: 6px;
+
+    color: #9b9389;
+    font-size: 11px;
+
+    cursor: pointer;
+}
+
+.result-actions button:hover {
+    border-color: #62584d;
+    color: #dcd4c9;
+}
+
+
+/* How it works */
 
 .how-it-works {
     padding-bottom: 80px;
@@ -315,6 +538,7 @@ input {
 
 .how-hero h1 {
     margin: 0;
+
     font-family: "Playfair Display", serif;
     font-size: 39px;
     line-height: 1.12;
@@ -325,6 +549,7 @@ input {
 .how-hero p {
     max-width: 570px;
     margin: 22px 0 0;
+
     color: #817a72;
     font-size: 15px;
     line-height: 1.7;
@@ -332,14 +557,17 @@ input {
 
 .how-section {
     display: grid;
-    grid-template-columns: 45px 1fr;
+    grid-template-columns: 45px minmax(0, 1fr);
     gap: 20px;
+
     padding: 48px 0;
+
     border-top: 1px solid #302d29;
 }
 
 .section-label {
     padding-top: 5px;
+
     color: #a98765;
     font-size: 10px;
     letter-spacing: 1px;
@@ -351,6 +579,7 @@ input {
 
 .section-content h2 {
     margin: 0;
+
     font-family: "Playfair Display", serif;
     font-size: 26px;
     font-weight: 500;
@@ -360,17 +589,18 @@ input {
 .section-content p {
     max-width: 650px;
     margin: 14px 0 0;
+
     color: #817a72;
     font-size: 13px;
     line-height: 1.75;
 }
 
-
-
 .window-explanation {
     margin-top: 18px;
     padding-top: 15px;
+
     border-top: 1px solid #302d29;
+
     color: #625d57;
     font-size: 10px;
     line-height: 1.5;
@@ -381,11 +611,14 @@ input {
     align-items: center;
     justify-content: center;
     gap: 14px;
+
     margin-top: 27px;
     padding: 20px;
+
     background: #211f1d;
     border: 1px solid #302d29;
     border-radius: 7px;
+
     color: #a9a198;
     font-size: 12px;
 }
@@ -408,10 +641,13 @@ input {
     display: flex;
     align-items: center;
     gap: 10px;
+
     margin-top: 27px;
     padding: 18px;
+
     border-top: 1px solid #302d29;
     border-bottom: 1px solid #302d29;
+
     overflow-x: auto;
 }
 
@@ -427,7 +663,85 @@ input {
     font-size: 16px;
 }
 
+
+/* Mobile */
+
 @media (max-width: 650px) {
+    .page {
+        width: min(100% - 28px, 850px);
+    }
+
+    .header {
+        padding: 20px 0;
+    }
+
+    .nav {
+        gap: 15px;
+        font-size: 12px;
+    }
+
+    .generator-section {
+        padding-top: 38px;
+    }
+
+    .intro h1 {
+        font-size: 27px;
+    }
+
+    .intro p {
+        font-size: 13px;
+    }
+
+    .generator-form {
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .generate-button {
+        width: 100%;
+    }
+
+    .album-result {
+        margin-top: 34px;
+        padding: 17px;
+    }
+
+    .album-header {
+        align-items: flex-start;
+    }
+
+    .album-cover {
+        width: 68px;
+        height: 68px;
+    }
+
+    .album-info h2 {
+        font-size: 20px;
+    }
+
+    .change-album-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .change-album-form input {
+        width: 100%;
+    }
+
+    .change-album-form button {
+        width: 100%;
+    }
+
+    .track {
+        grid-template-columns: 30px 52px minmax(0, 1fr);
+        padding: 9px 2px;
+    }
+
+    .result-actions {
+        flex-wrap: wrap;
+    }
+
     .how-hero {
         padding-top: 45px;
         padding-bottom: 50px;
@@ -438,8 +752,9 @@ input {
     }
 
     .how-section {
-        grid-template-columns: 35px 1fr;
+        grid-template-columns: 35px minmax(0, 1fr);
         gap: 10px;
+        padding: 40px 0;
     }
 
     .formula {
@@ -456,26 +771,4 @@ input {
         transform: rotate(90deg);
         margin-left: 5px;
     }
-}
-
-.github-link {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    color: inherit;
-    text-decoration: none;
-}
-
-.github-link:hover {
-    color: #d8d0c5;
-}
-
-.github-link svg {
-    flex-shrink: 0;
-}
-
-.result-actions button {
-    display: flex;
-    align-items: center;
-    gap: 5px;
 }

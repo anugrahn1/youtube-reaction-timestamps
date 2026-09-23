@@ -13,7 +13,21 @@ import HowItWorks from "./components/HowItWorks";
 type Track = {
     track_number: number;
     track: string;
+};
+
+type TimestampTrack = Track & {
     timestamp: number;
+};
+
+type AlbumResultData = {
+    video_id: string;
+    video_title: string;
+    artist: string;
+    album: string;
+    album_art_url: string | null;
+    track_count: number;
+    album_url: string | null;
+    tracks: Track[];
 };
 
 type TimestampResult = {
@@ -22,48 +36,154 @@ type TimestampResult = {
     artist: string;
     album: string;
     album_art_url: string | null;
-    timestamps: Track[];
+    timestamps: TimestampTrack[];
 };
 
 function Home() {
-    const [result, setResult] =
-        useState<TimestampResult | null>(() => {
-            const saved = localStorage.getItem(
-                "timestamp-result"
-            );
-
-            if (!saved) {
-                return null;
-            }
-
-            return JSON.parse(saved);
-        });
-
-    function handleResult(
-        data: TimestampResult
-    ) {
-        localStorage.setItem(
-            "timestamp-result",
-            JSON.stringify(data)
+    const [album, setAlbum] =
+        useState<AlbumResultData | null>(
+            null
         );
 
-        setResult(data);
+    const [timestamps, setTimestamps] =
+        useState<TimestampTrack[]>([]);
+
+    const [processing, setProcessing] =
+        useState(false);
+
+    async function handleAlbum(
+        data: AlbumResultData
+    ) {
+        setAlbum(data);
+        setTimestamps([]);
+    }
+
+    async function generate(
+        albumUrl: string | null
+    ) {
+        const youtubeUrl =
+            localStorage.getItem(
+                "youtube-url"
+            );
+
+        if (!youtubeUrl) {
+            return;
+        }
+
+        setProcessing(true);
+
+        try {
+            const query = albumUrl
+                ? `?url=${encodeURIComponent(
+                      youtubeUrl
+                  )}&album_url=${encodeURIComponent(
+                      albumUrl
+                  )}`
+                : `?url=${encodeURIComponent(
+                      youtubeUrl
+                  )}`;
+
+            const response = await fetch(
+                `http://127.0.0.1:8000/timestamps${query}`,
+                {
+                    method: "POST",
+                }
+            );
+
+            const data: TimestampResult =
+                await response.json();
+
+            setTimestamps(
+                data.timestamps
+            );
+
+            localStorage.setItem(
+                "timestamp-result",
+                JSON.stringify(data)
+            );
+        } catch (error) {
+            console.error(
+                "Request failed:",
+                error
+            );
+        } finally {
+            setProcessing(false);
+        }
+    }
+
+    async function handleChangeAlbum(
+        albumUrl: string
+    ) {
+        const youtubeUrl =
+            localStorage.getItem(
+                "youtube-url"
+            );
+
+        if (!youtubeUrl) {
+            return;
+        }
+
+        setProcessing(true);
+        setTimestamps([]);
+
+        try {
+            const response = await fetch(
+                `http://127.0.0.1:8000/album?url=${encodeURIComponent(
+                    youtubeUrl
+                )}&album_url=${encodeURIComponent(
+                    albumUrl
+                )}`,
+                {
+                    method: "POST",
+                }
+            );
+
+            const data: AlbumResultData =
+                await response.json();
+
+            setAlbum(data);
+
+            await generate(albumUrl);
+        } catch (error) {
+            console.error(
+                "Request failed:",
+                error
+            );
+
+            setProcessing(false);
+        }
     }
 
     return (
         <>
             <Generator
-                onResult={handleResult}
+                onAlbum={handleAlbum}
             />
 
-            {result && (
+            {album && (
                 <AlbumResult
-                    video_id={result.video_id}
-                    video_title={result.video_title}
-                    artist={result.artist}
-                    album={result.album}
-                    album_art_url={result.album_art_url}
-                    timestamps={result.timestamps}
+                    video_id={album.video_id}
+                    video_title={
+                        album.video_title
+                    }
+                    artist={album.artist}
+                    album={album.album}
+                    album_art_url={
+                        album.album_art_url
+                    }
+                    track_count={
+                        album.track_count
+                    }
+                    album_url={
+                        album.album_url
+                    }
+                    tracks={album.tracks}
+                    timestamps={timestamps}
+                    onConfirmAlbum={generate}
+                    onChangeAlbum={
+                        handleChangeAlbum
+                    }
+                    processing={processing}
                 />
             )}
         </>
@@ -84,7 +204,9 @@ function App() {
 
                     <Route
                         path="/how-it-works"
-                        element={<HowItWorks />}
+                        element={
+                            <HowItWorks />
+                        }
                     />
                 </Routes>
             </div>
