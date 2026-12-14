@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-    BrowserRouter,
+    HashRouter,
     Routes,
     Route,
 } from "react-router-dom";
@@ -9,10 +9,11 @@ import Header from "./components/Header";
 import Generator from "./components/Generator";
 import AlbumResult from "./components/AlbumResult";
 import HowItWorks from "./components/HowItWorks";
+import Settings from "./components/Settings";
 
-const API_URL =
-    import.meta.env.VITE_API_URL ||
-    "http://127.0.0.1:8000";
+import { post } from "./api";
+import { applyTheme, saveTheme } from "./theme";
+import type { Theme } from "./theme";
 
 type Track = {
     track_number: number;
@@ -55,61 +56,34 @@ function Home() {
     const [processing, setProcessing] =
         useState(false);
 
-    async function handleAlbum(
-        data: AlbumResultData
+    const [message, setMessage] = useState("");
+    const [youtubeUrl, setYoutubeUrl] = useState("");
+
+    function handleAlbum(
+        data: AlbumResultData, url: string
     ) {
         setAlbum(data);
+        setYoutubeUrl(url);
+        setMessage("");
         setTimestamps([]);
     }
 
     async function generate(
         albumUrl: string | null
     ) {
-        const youtubeUrl =
-            localStorage.getItem(
-                "youtube-url"
-            );
-
         if (!youtubeUrl) {
             return;
         }
 
         setProcessing(true);
 
+        setMessage("");
         try {
-            const query = albumUrl
-                ? `?url=${encodeURIComponent(
-                      youtubeUrl
-                  )}&album_url=${encodeURIComponent(
-                      albumUrl
-                  )}`
-                : `?url=${encodeURIComponent(
-                      youtubeUrl
-                  )}`;
-
-            const response = await fetch(
-                `${API_URL}/timestamps${query}`,
-                {
-                    method: "POST",
-                }
-            );
-
-            const data: TimestampResult =
-                await response.json();
-
-            setTimestamps(
-                data.timestamps
-            );
-
-            localStorage.setItem(
-                "timestamp-result",
-                JSON.stringify(data)
-            );
+            const data = await post<TimestampResult>("timestamps", youtubeUrl, albumUrl);
+            setTimestamps(data.timestamps);
+            if (!data.timestamps.length) setMessage("No matching tracks were found.");
         } catch (error) {
-            console.error(
-                "Request failed:",
-                error
-            );
+            setMessage(error instanceof Error ? error.message : "Timestamp generation failed.");
         } finally {
             setProcessing(false);
         }
@@ -118,11 +92,6 @@ function Home() {
     async function handleChangeAlbum(
         albumUrl: string
     ) {
-        const youtubeUrl =
-            localStorage.getItem(
-                "youtube-url"
-            );
-
         if (!youtubeUrl) {
             return;
         }
@@ -130,42 +99,28 @@ function Home() {
         setProcessing(true);
         setTimestamps([]);
 
+        setMessage("");
         try {
-            const response = await fetch(
-                `${API_URL}/album?url=${encodeURIComponent(
-                    youtubeUrl
-                )}&album_url=${encodeURIComponent(
-                    albumUrl
-                )}`,
-                {
-                    method: "POST",
-                }
-            );
-
-            const data: AlbumResultData =
-                await response.json();
-
-            setAlbum(data);
-
+            setAlbum(await post<AlbumResultData>("album", youtubeUrl, albumUrl));
             await generate(albumUrl);
         } catch (error) {
-            console.error(
-                "Request failed:",
-                error
-            );
-
+            setMessage(error instanceof Error ? error.message : "Album lookup failed.");
             setProcessing(false);
         }
     }
 
     return (
-        <>
+        <main className="main-workspace">
             <Generator
                 onAlbum={handleAlbum}
+                disabled={processing}
             />
+
+            {message && <div className="message" role="status">{message}</div>}
 
             {album && (
                 <AlbumResult
+                    key={album.video_id}
                     video_id={album.video_id}
                     video_title={
                         album.video_title
@@ -190,15 +145,44 @@ function Home() {
                     processing={processing}
                 />
             )}
-        </>
+        </main>
     );
 }
 
-function App() {
+function App({ initialTheme }: { initialTheme: Theme }) {
+    const [theme, setTheme] = useState(initialTheme);
+    const bridge = window.reactionSettings;
+    const [settingsOpen, setSettingsOpen] = useState(() => Boolean(
+        bridge && new URLSearchParams(window.location.search).has("settings")
+    ));
+
+    useEffect(() => {
+        if (!bridge) return;
+
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("settings")) {
+            url.searchParams.delete("settings");
+            window.history.replaceState(window.history.state, "", url);
+        }
+
+        return bridge.onOpen(() => setSettingsOpen(true));
+    }, [bridge]);
+
+    function toggleTheme() {
+        const nextTheme = theme === "dark" ? "light" : "dark";
+        applyTheme(nextTheme);
+        setTheme(nextTheme);
+        saveTheme(nextTheme);
+    }
+
     return (
-        <BrowserRouter>
+        <HashRouter>
             <div className="page">
-                <Header />
+                <Header
+                    darkMode={theme === "dark"}
+                    onToggleTheme={toggleTheme}
+                    onOpenSettings={bridge ? () => setSettingsOpen(true) : undefined}
+                />
 
                 <Routes>
                     <Route
@@ -213,8 +197,10 @@ function App() {
                         }
                     />
                 </Routes>
+
+                {bridge && settingsOpen && <Settings bridge={bridge} onClose={() => setSettingsOpen(false)} />}
             </div>
-        </BrowserRouter>
+        </HashRouter>
     );
 }
 

@@ -2,10 +2,6 @@ function HowItWorks() {
     return (
         <main className="how-it-works">
             <section className="how-hero">
-                <div className="eyebrow">
-                    How it works
-                </div>
-
                 <h1>
                     Finding songs in a reaction
                 </h1>
@@ -16,12 +12,8 @@ function HowItWorks() {
                 </p>
             </section>
 
-            <section className="how-section">
-                <div className="section-label">
-                    01
-                </div>
-
-                <div className="section-content">
+            <ol className="how-steps">
+                <li>
                     <h2>
                         Figure out the album
                     </h2>
@@ -31,15 +23,9 @@ function HowItWorks() {
                         to figure out which artist and album the
                         reactor is listening to.
                     </p>
-                </div>
-            </section>
+                </li>
 
-            <section className="how-section">
-                <div className="section-label">
-                    02
-                </div>
-
-                <div className="section-content">
+                <li>
                     <h2>
                         Get the songs
                     </h2>
@@ -49,15 +35,9 @@ function HowItWorks() {
                         its tracklist. We also use those recordings
                         as the songs we'll look for in the reaction.
                     </p>
-                </div>
-            </section>
+                </li>
 
-            <section className="how-section">
-                <div className="section-label">
-                    03
-                </div>
-
-                <div className="section-content">
+                <li>
                     <h2>
                         Make fingerprints
                     </h2>
@@ -67,15 +47,9 @@ function HowItWorks() {
                         and added to a database. This gives us something
                         to compare the reaction against.
                     </p>
-                </div>
-            </section>
+                </li>
 
-            <section className="how-section">
-                <div className="section-label">
-                    04
-                </div>
-
-                <div className="section-content">
+                <li>
                     <h2>
                         Go through the reaction
                     </h2>
@@ -86,15 +60,9 @@ function HowItWorks() {
                         fingerprint database to see if it contains one
                         of the album's songs.
                     </p>
-                </div>
-            </section>
+                </li>
 
-            <section className="how-section">
-                <div className="section-label">
-                    05
-                </div>
-
-                <div className="section-content">
+                <li>
                     <h2>
                         Work out where the song starts
                     </h2>
@@ -127,15 +95,9 @@ function HowItWorks() {
                             song start
                         </strong>
                     </div>
-                </div>
-            </section>
+                </li>
 
-            <section className="how-section">
-                <div className="section-label">
-                    06
-                </div>
-
-                <div className="section-content">
+                <li>
                     <h2>
                         Throw out bad matches
                     </h2>
@@ -145,15 +107,9 @@ function HowItWorks() {
                         would put the song before the beginning of the
                         reaction. Those matches are ignored.
                     </p>
-                </div>
-            </section>
+                </li>
 
-            <section className="how-section how-final">
-                <div className="section-label">
-                    07
-                </div>
-
-                <div className="section-content">
+                <li>
                     <h2>
                         Put it all together
                     </h2>
@@ -163,36 +119,19 @@ function HowItWorks() {
                         album's tracklist and shown in order.
                     </p>
 
-                    <div className="simple-pipeline">
-                        <div>
-                            YouTube video
-                        </div>
-
-                        <span>→</span>
-
-                        <div>
-                            Album
-                        </div>
-
-                        <span>→</span>
-
-                        <div>
-                            Audio matching
-                        </div>
-
-                        <span>→</span>
-
-                        <div>
-                            Timestamps
-                        </div>
-                    </div>
+                    <ol className="simple-pipeline" aria-label="Matching pipeline">
+                        <li>YouTube video</li>
+                        <li>Album</li>
+                        <li>Audio matching</li>
+                        <li>Timestamps</li>
+                    </ol>
 
                     <p>
                         Click a song and the YouTube player jumps
                         straight to its estimated starting point.
                     </p>
-                </div>
-            </section>
+                </li>
+            </ol>
         </main>
     );
 }

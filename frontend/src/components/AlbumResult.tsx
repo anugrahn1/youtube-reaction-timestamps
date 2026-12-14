@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import YouTube from "react-youtube";
 import type { YouTubeEvent } from "react-youtube";
-import { SiYoutube } from "react-icons/si";
+import { LuArrowUpRight, LuCheck, LuChevronRight, LuCopy, LuDisc3 } from "react-icons/lu";
 
 type Track = {
     track_number: number;
@@ -100,11 +101,12 @@ function AlbumResult({
             YouTubeEvent["target"] | null
         >(null);
 
-    const needsManualAlbum =
-        artist.trim().toLowerCase() ===
-            "unknown" ||
-        album.trim().toLowerCase() ===
-            "unknown";
+    const needsManualAlbum = track_count === 0;
+    const [playerError, setPlayerError] = useState<number | null>(null);
+    const [jumpedTrack, setJumpedTrack] = useState<TimestampTrack | null>(null);
+    const reactionPanel = useRef<HTMLElement>(null);
+    const currentJump = jumpedTrack && timestamps.includes(jumpedTrack) ? jumpedTrack : null;
+    const watchUrl = `https://www.youtube.com/watch?v=${video_id}`;
 
     function handlePlayerReady(
         event: YouTubeEvent
@@ -112,15 +114,25 @@ function AlbumResult({
         setPlayer(event.target);
     }
 
-    function jumpToTimestamp(
-        timestamp: number
-    ) {
-        if (!player) {
+    function jumpToTimestamp(track: TimestampTrack, event: MouseEvent<HTMLButtonElement>) {
+        if (!player || playerError !== null) {
+            window.open(`${watchUrl}&t=${Math.floor(track.timestamp)}`, "_blank");
             return;
         }
 
-        player.seekTo(timestamp, true);
+        player.seekTo(track.timestamp, true);
         player.playVideo();
+        setJumpedTrack(track);
+
+        const panel = reactionPanel.current;
+        if (panel) {
+            const bounds = panel.getBoundingClientRect();
+            const row = event.currentTarget.getBoundingClientRect();
+            if (bounds.top >= row.bottom && bounds.bottom > window.innerHeight) {
+                if (event.detail === 0) panel.focus({ preventScroll: true });
+                panel.scrollIntoView({ block: "nearest" });
+            }
+        }
     }
 
     async function handleCopy() {
@@ -143,190 +155,76 @@ function AlbumResult({
         timestamps.length > 0;
 
     return (
-        <section className="album-result">
-            <div className="reaction-video">
-                <div className="reaction-video-label">
-                    Reaction video
-                </div>
-
-                <div className="reaction-video-player">
-                    <YouTube
-                        videoId={video_id}
-                        title={video_title}
-                        onReady={
-                            handlePlayerReady
-                        }
-                        opts={{
-                            playerVars: {
-                                rel: 0,
-                            },
-                        }}
-                    />
-                </div>
-
-                <div className="reaction-video-title">
-                    {video_title}
-                </div>
-            </div>
-
-            <div className="album-header">
-                {album_art_url ? (
-                    <img
-                        className="album-cover"
-                        src={album_art_url}
-                        alt={`${album} album cover`}
-                    />
-                ) : (
-                    <div className="album-cover"></div>
-                )}
-
-                <div className="album-info">
-                    {needsManualAlbum ? (
-                        <>
-                            <div className="album-artist">
-                                Album not identified
-                            </div>
-
-                            <h2>
-                                Choose an album
-                            </h2>
-
-                            <div className="track-count">
-                                We couldn't identify
-                                the album from the
-                                reaction video.
-                            </div>
-                        </>
-                    ) : (
-                        <>
-                            <div className="album-artist">
-                                {artist}
-                            </div>
-
-                            <h2>{album}</h2>
-
-                            <div className="track-count">
-                                {confirmed
-                                    ? `${timestamps.length} tracks found`
-                                    : `${track_count} tracks`}
-                            </div>
-                        </>
+        <div className="album-result">
+            <section className="workspace-panel album-panel" aria-labelledby="album-panel-heading">
+                <div className="panel-header">
+                    <h2 id="album-panel-heading">
+                        {confirmed ? "Song timestamps" : "Album"}
+                    </h2>
+                    {confirmed && (
+                        <button className="button button-secondary" onClick={handleCopy}>
+                            {copied ? <LuCheck aria-hidden="true" /> : <LuCopy aria-hidden="true" />}
+                            {copied ? "Copied!" : "Copy timestamps"}
+                        </button>
                     )}
+                </div>
 
-                    {!needsManualAlbum &&
-                        !confirmed &&
-                        !processing && (
-                            <button
-                                className="confirm-album-button"
-                                onClick={() =>
-                                    onConfirmAlbum(
-                                        album_url
-                                    )
-                                }
-                            >
-                                Use this album
-                            </button>
-                        )}
-
-                    {processing && (
-                        <div className="processing-message">
-                            Finding timestamps...
+                <div className="album-header">
+                    {album_art_url ? (
+                        <img
+                            className="album-cover"
+                            src={album_art_url}
+                            alt={`${album} album cover`}
+                        />
+                    ) : (
+                        <div className="album-cover album-cover-empty" aria-hidden="true">
+                            <LuDisc3 />
                         </div>
                     )}
 
-                    {!processing &&
-                        !needsManualAlbum && (
+                    <div className="album-info">
+                        {needsManualAlbum ? (
                             <>
-                                <button
-                                    className="change-album-button"
-                                    onClick={() =>
-                                        setChangingAlbum(
-                                            !changingAlbum
-                                        )
-                                    }
-                                >
-                                    Change album
-                                </button>
-
-                                {changingAlbum && (
-                                    <div className="change-album-form">
-                                        <input
-                                            type="text"
-                                            placeholder="Paste a YouTube Music album URL..."
-                                            value={
-                                                albumUrl
-                                            }
-                                            onChange={(
-                                                event
-                                            ) =>
-                                                setAlbumUrl(
-                                                    event
-                                                        .target
-                                                        .value
-                                                )
-                                            }
-                                        />
-
-                                        <button
-                                            onClick={() => {
-                                                if (
-                                                    !albumUrl.trim()
-                                                ) {
-                                                    return;
-                                                }
-
-                                                onChangeAlbum(
-                                                    albumUrl
-                                                );
-
-                                                setChangingAlbum(
-                                                    false
-                                                );
-                                            }}
-                                        >
-                                            Use album
-                                        </button>
-                                    </div>
-                                )}
+                                <h3>Choose an album</h3>
+                                <p>We couldn't identify the album from the reaction video.</p>
+                            </>
+                        ) : (
+                            <>
+                                <h3>{album}</h3>
+                                <p>{artist} <span aria-hidden="true">·</span> {confirmed
+                                    ? `${timestamps.length} tracks found`
+                                    : `${track_count} tracks`}</p>
                             </>
                         )}
+                    </div>
                 </div>
-            </div>
 
-            {needsManualAlbum &&
-                !processing && (
-                    <div className="album-confirmation">
-                        <p>
-                            Paste the YouTube
-                            Music album URL
-                            you want to use.
-                        </p>
+                {processing && (
+                    <p className="panel-body processing-message" role="status">
+                        Finding timestamps...
+                    </p>
+                )}
 
-                        <div className="change-album-form">
+                {!processing && needsManualAlbum && (
+                    <div className="panel-body">
+                        <label className="field-label" htmlFor="album-url">YouTube Music album URL</label>
+                        <div className="field-row">
                             <input
-                                type="text"
+                                id="album-url"
+                                className="text-input"
+                                type="url"
                                 placeholder="Paste a YouTube Music album URL..."
                                 value={albumUrl}
-                                onChange={(event) =>
-                                    setAlbumUrl(
-                                        event.target
-                                            .value
-                                    )
-                                }
+                                onChange={(event) => setAlbumUrl(event.target.value)}
                             />
-
                             <button
+                                className="button button-primary"
                                 onClick={() => {
-                                    if (
-                                        !albumUrl.trim()
-                                    ) {
+                                    if (!albumUrl.trim()) {
                                         return;
                                     }
 
-                                    onChangeAlbum(
-                                        albumUrl
-                                    );
-
+                                    onChangeAlbum(albumUrl);
                                     setAlbumUrl("");
                                 }}
                             >
@@ -336,103 +234,159 @@ function AlbumResult({
                     </div>
                 )}
 
-            {confirmed && (
-                <>
-                    <div className="track-list">
-                        {timestamps.map(
-                            (track) => (
+                {confirmed && (
+                    <>
+                        <ol className="track-list" aria-label="Song timestamps">
+                            {timestamps.map((track) => (
+                                <li key={track.track_number}>
+                                    <button
+                                        className={track === currentJump ? "track track-jumped" : "track"}
+                                        onClick={(event) => jumpToTimestamp(track, event)}
+                                    >
+                                        <span className="track-number">
+                                            {String(track.track_number).padStart(2, "0")}
+                                        </span>
+                                        <time className="track-time" dateTime={`PT${Math.floor(track.timestamp)}S`}>
+                                            {formatTimestamp(track.timestamp)}
+                                        </time>
+                                        <span className="track-name">{track.track}</span>
+                                        <LuChevronRight className="track-arrow" aria-hidden="true" />
+                                    </button>
+                                </li>
+                            ))}
+                        </ol>
+                        <p className="result-note">
+                            {playerError === null
+                                ? "Click a song to jump to it on YouTube."
+                                : "Choose a song to open YouTube at its timestamp."}
+                        </p>
+                        <span className="visually-hidden" role="status">
+                            {copied ? "Timestamps copied." : ""}
+                        </span>
+                        <span className="visually-hidden" role="status">
+                            {currentJump ? `Jumped to ${currentJump.track}.` : ""}
+                        </span>
+                    </>
+                )}
+
+                {!processing && !needsManualAlbum && (
+                    <div className="panel-body album-controls">
+                        {!confirmed && (
+                            <p className="album-track-preview">
+                                {tracks.map((track) => track.track).join(" • ")}
+                            </p>
+                        )}
+
+                        <div className="album-actions">
+                            {!confirmed && (
                                 <button
-                                    className="track"
-                                    key={
-                                        track.track_number
-                                    }
-                                    onClick={() =>
-                                        jumpToTimestamp(
-                                            track.timestamp
-                                        )
-                                    }
+                                    className="button button-primary"
+                                    onClick={() => onConfirmAlbum(album_url)}
                                 >
-                                    <span className="track-number">
-                                        {String(
-                                            track.track_number
-                                        ).padStart(
-                                            2,
-                                            "0"
-                                        )}
-                                    </span>
-
-                                    <span className="track-time">
-                                        {formatTimestamp(
-                                            track.timestamp
-                                        )}
-                                    </span>
-
-                                    <span className="track-name">
-                                        {
-                                            track.track
-                                        }
-                                    </span>
+                                    Use this album
                                 </button>
-                            )
+                            )}
+                            <button
+                                className="button button-secondary"
+                                aria-expanded={changingAlbum}
+                                onClick={() => setChangingAlbum(!changingAlbum)}
+                            >
+                                Change album
+                            </button>
+                        </div>
+
+                        {changingAlbum && (
+                            <div className="change-album-form">
+                                <label className="field-label" htmlFor="album-url">YouTube Music album URL</label>
+                                <div className="field-row">
+                                    <input
+                                        id="album-url"
+                                        className="text-input"
+                                        type="url"
+                                        placeholder="Paste a YouTube Music album URL..."
+                                        value={albumUrl}
+                                        onChange={(event) => setAlbumUrl(event.target.value)}
+                                    />
+                                    <button
+                                        className="button button-primary"
+                                        onClick={() => {
+                                            if (!albumUrl.trim()) {
+                                                return;
+                                            }
+
+                                            onChangeAlbum(albumUrl);
+                                            setChangingAlbum(false);
+                                        }}
+                                    >
+                                        Use album
+                                    </button>
+                                </div>
+                            </div>
                         )}
                     </div>
-
-                    <div className="result-note">
-                        Click a song to jump to it
-                        on YouTube.
-                    </div>
-
-                    <div className="result-actions">
-                        <button
-                            onClick={
-                                handleCopy
-                            }
-                        >
-                            {copied
-                                ? "Copied!"
-                                : "Copy timestamps"}
-                        </button>
-
-                        <button
-                            onClick={() =>
-                                window.open(
-                                    `https://www.youtube.com/watch?v=${video_id}`,
-                                    "_blank"
-                                )
-                            }
-                        >
-                            <SiYoutube
-                                size={15}
-                            />
-
-                            <span>
-                                YouTube
-                            </span>
-                        </button>
-                    </div>
-                </>
-            )}
-
-            {!needsManualAlbum &&
-                !confirmed &&
-                !processing && (
-                    <div className="album-confirmation">
-                        <p>
-                            Is this the album you
-                            want to use?
-                        </p>
-
-                        <div className="album-track-preview">
-                            {tracks
-                                .map(
-                                    (track) =>
-                                        track.track
-                                )
-                                .join(" • ")}
-                        </div>
-                    </div>
                 )}
-        </section>
+            </section>
+
+            <section
+                ref={reactionPanel}
+                className="workspace-panel reaction-video"
+                aria-labelledby="reaction-heading"
+                tabIndex={-1}
+            >
+                <div className="panel-header">
+                    <h2 id="reaction-heading">Reaction video</h2>
+                    {confirmed && playerError === null && (
+                        <button
+                            className="button button-secondary"
+                            onClick={() => window.open(watchUrl, "_blank")}
+                        >
+                            YouTube
+                            <LuArrowUpRight aria-hidden="true" />
+                        </button>
+                    )}
+                </div>
+
+                <div className="reaction-video-player">
+                    {playerError === null ? (
+                        <YouTube
+                            videoId={video_id}
+                            onError={(event) => setPlayerError(event.data)}
+                            title={video_title}
+                            onReady={handlePlayerReady}
+                            opts={{
+                                host: "https://www.youtube-nocookie.com",
+                                playerVars: { rel: 0 },
+                            }}
+                        />
+                    ) : (
+                        <a
+                            className="reaction-video-preview"
+                            href={currentJump ? `${watchUrl}&t=${Math.floor(currentJump.timestamp)}` : watchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <img
+                                src={`https://i.ytimg.com/vi/${video_id}/hqdefault.jpg`}
+                                alt=""
+                                onError={(event) => { event.currentTarget.hidden = true; }}
+                            />
+                            <span className="button button-secondary">
+                                Watch on YouTube <LuArrowUpRight aria-hidden="true" />
+                            </span>
+                        </a>
+                    )}
+                </div>
+
+                <p className="reaction-video-title">{video_title}</p>
+                {playerError !== null && (
+                    <p className="reaction-video-unavailable" role="status">
+                        {playerError === 101 || playerError === 150
+                            ? "YouTube restricts embedded playback for this video."
+                            : "YouTube couldn’t load this video in the miniplayer."}
+                    </p>
+                )}
+            </section>
+        </div>
     );
 }
 

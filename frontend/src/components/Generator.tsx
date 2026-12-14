@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { post } from "../api";
 
 type Track = {
     track_number: number;
@@ -14,14 +15,17 @@ type AlbumResult = {
     track_count: number;
     album_url: string | null;
     tracks: Track[];
+    needs_manual_album: boolean;
 };
 
 type GeneratorProps = {
-    onAlbum: (data: AlbumResult) => void;
+    onAlbum: (data: AlbumResult, url: string) => void;
+    disabled: boolean;
 };
 
 function Generator({
     onAlbum,
+    disabled,
 }: GeneratorProps) {
     const [url, setUrl] = useState(
         () =>
@@ -65,91 +69,46 @@ function Generator({
         );
 
         try {
-            const response = await fetch(
-                `http://127.0.0.1:8000/album?url=${encodeURIComponent(
-                    url
-                )}`,
-                {
-                    method: "POST",
-                }
-            );
-
-            const data =
-                await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.detail ||
-                        "Failed to identify album."
-                );
-            }
-
-            onAlbum(data);
-
-            setMessage(
-                "Album identified. Confirm the album below."
-            );
+            const data = await post<AlbumResult>("album", url.trim());
+            onAlbum(data, url.trim());
+            setMessage("");
         } catch (error) {
-            console.error(
-                "Request failed:",
-                error
-            );
-
-            setMessage(
-                "Something went wrong."
-            );
+            setMessage(error instanceof Error ? error.message : "Album lookup failed.");
         } finally {
             setLoading(false);
         }
     }
 
     return (
-        <section className="generator-section">
+        <section className="generator-section" aria-labelledby="generator-heading">
             <div className="intro">
-                <h1>
-                    Find the songs in a reaction.
-                </h1>
-
-                <p>
-                    Paste a YouTube reaction
-                    video and get the timestamps.
-                </p>
+                <h1 id="generator-heading">Song timestamps</h1>
+                <p>Jump straight to songs in a YouTube album reaction</p>
             </div>
 
             <div className="generator-form">
-                <input
-                    className="url-input"
-                    type="text"
-                    placeholder="Paste a YouTube URL..."
-                    value={url}
-                    onChange={(event) =>
-                        setUrl(
-                            event.target.value
-                        )
-                    }
-                />
-
-                <button
-                    className="generate-button"
-                    onClick={handleSubmit}
-                    disabled={loading}
-                >
-                    {loading
-                        ? "Identifying..."
-                        : "Find timestamps"}
-                </button>
-            </div>
-
-            {message && (
-                <div className="message">
-                    {message}
+                <label className="field-label" htmlFor="reaction-url">YouTube video URL</label>
+                <div className="field-row">
+                    <input
+                        id="reaction-url"
+                        className="text-input"
+                        type="url"
+                        placeholder="Paste a YouTube URL..."
+                        value={url}
+                        onChange={(event) => setUrl(event.target.value)}
+                    />
+                    <button
+                        className="button button-primary generate-button"
+                        onClick={handleSubmit}
+                        disabled={loading || disabled}
+                    >
+                        {loading ? "Identifying..." : "Find timestamps"}
+                    </button>
                 </div>
-            )}
-
-            <div className="example">
-                Works best with full album
-                reactions.
             </div>
+
+            <p className="example">Works best with full album reactions.</p>
+            {message && <p className="message" role="status">{message}</p>}
         </section>
     );
 }
