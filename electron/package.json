@@ -1,6 +1,6 @@
 {
   "name": "youtube-reaction-timestamps-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "main.cjs",
   "scripts": {
     "start": "npm --prefix ../frontend run build -- --mode desktop && electron .",
