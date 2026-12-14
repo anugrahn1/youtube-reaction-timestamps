@@ -2,9 +2,13 @@
 
 Find where songs start in a YouTube album reaction. Paste the reaction URL, confirm the suggested album or supply a YouTube Music album link, then jump to a track or copy the timestamps. Audio matching runs locally.
 
-## Run on macOS
+## Download for macOS
 
-The desktop build targets Apple Silicon and macOS 14 Sonoma or later. For development, install Node.js 22.13 or later, uv, FFmpeg, and ffprobe.
+Download the `.dmg` under **Assets** on the [latest GitHub release](https://github.com/anugrahn1/youtube-reaction-timestamps/releases/latest). Open it and drag YouTube Reaction Timestamps into Applications. The app requires an Apple Silicon Mac running macOS 14 Sonoma or later.
+
+## Run from source on macOS
+
+Install Node.js 22.13 or later, uv, FFmpeg, and ffprobe.
 
 ```bash
 npm --prefix frontend ci
