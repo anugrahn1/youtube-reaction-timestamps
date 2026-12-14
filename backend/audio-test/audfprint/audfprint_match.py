@@ -14,13 +14,6 @@ import psutil
 import numpy as np
 import scipy.signal
 
-# Don't sweat failure to import graphics support.
-try:
-    import matplotlib.pyplot as plt
-    import librosa.display
-except:
-    pass
-
 import audfprint_analyze
 import audio_read
 import stft
@@ -422,6 +415,9 @@ class Matcher(object):
     def illustrate_match(self, analyzer, ht, filename):
         """ Show the query fingerprints and the matching ones
             plotted over a spectrogram """
+        import matplotlib.pyplot as plt
+        import librosa.display
+
         # Make the spectrogram
         # d, sr = librosa.load(filename, sr=analyzer.target_sr)
         d, sr = audio_read.audio_read(filename, sr=analyzer.target_sr, channels=1)

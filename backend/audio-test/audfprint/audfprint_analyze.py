@@ -290,9 +290,9 @@ class Analyzer(object):
             print("find_peaks: Warning: input signal is identically zero.")
         # High-pass filter onset emphasis
         # [:-1,] discards top bin (nyquist) of sgram so bins fit in 8 bits
-        sgram = np.array([scipy.signal.lfilter([1, -1],
-                                               [1, -HPF_POLE ** (1 / OVERSAMP)], s_row)
-                          for s_row in sgram])[:-1, ]
+        sgram = scipy.signal.lfilter(
+            [1, -1], [1, -HPF_POLE ** (1 / OVERSAMP)], sgram[:-1], axis=1
+        )
         # Prune to keep only local maxima in spectrum that appear above an online,
         # decaying threshold
         peaks = self._decaying_threshold_fwd_prune(sgram, a_dec)
@@ -300,12 +300,8 @@ class Analyzer(object):
         # that are closely followed by a large peak
         peaks = self._decaying_threshold_bwd_prune_peaks(sgram, peaks, a_dec)
         # build a list of peaks we ended up with
-        scols = np.shape(sgram)[1]
-        pklist = []
-        for col in range(scols):
-            for bin_ in np.nonzero(peaks[:, col])[0]:
-                pklist.append((col, bin_))
-        return pklist
+        columns, bins = np.nonzero(peaks.T)
+        return list(zip(columns, bins))
 
     def peaks2landmarks(self, pklist):
         """ Take a list of local peaks in spectrogram

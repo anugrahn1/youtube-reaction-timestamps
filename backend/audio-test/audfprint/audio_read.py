@@ -24,6 +24,7 @@ import re
 import subprocess
 import threading
 import time
+import wave
 
 import numpy as np
 # For wavread fallback.
@@ -55,6 +56,16 @@ def wavread(filename):
 
 def audio_read(filename, sr=None, channels=None):
     """Read a soundfile, return (d, sr)."""
+    if channels == 1 and os.path.splitext(filename)[1].lower() == '.wav':
+        try:
+            with wave.open(os.fspath(filename), 'rb') as source:
+                rate = source.getframerate()
+                if source.getnchannels() == 1 and source.getsampwidth() == 2 and sr in (None, rate):
+                    pcm = source.readframes(source.getnframes())
+                    return buf_to_float(pcm), rate
+        except (wave.Error, EOFError):
+            # FFmpeg can decode WAV variants the standard library cannot read.
+            pass
     if HAVE_FFMPEG:
         return audio_read_ffmpeg(filename, sr, channels)
     else:

@@ -148,31 +148,24 @@ class HashTable(object):
         return np.c_[ids, vals & maxtimemask].astype(np.int32)
 
     def get_hits(self, hashes):
-        """ Return np.array of [id, delta_time, hash, time] rows
-            associated with each element in hashes array of [time, hash] rows.
-            This version has get_entry() inlined, it's about 30% faster.
-        """
-        # Allocate to largest possible number of hits
-        nhashes = np.shape(hashes)[0]
-        hits = np.zeros((nhashes * self.depth, 4), np.int32)
-        nhits = 0
-        maxtimemask = (1 << self.maxtimebits) - 1
-        hashmask = (1 << self.hashbits) - 1
-        # Fill in
-        for ix in range(nhashes):
-            time_ = hashes[ix][0]
-            hash_ = hashmask & hashes[ix][1]
-            nids = min(self.depth, self.counts[hash_])
-            tabvals = self.table[hash_, :nids]
-            hitrows = nhits + np.arange(nids)
-            # Make external IDs start from 0.
-            hits[hitrows, 0] = (tabvals >> self.maxtimebits) - 1
-            hits[hitrows, 1] = (tabvals & maxtimemask) - time_
-            hits[hitrows, 2] = hash_
-            hits[hitrows, 3] = time_
-            nhits += nids
-        # Discard the excess rows
-        hits.resize((nhits, 4))
+        """Return [id, delta_time, hash, time] rows in query and bucket order."""
+        if len(hashes) == 0:
+            return np.empty((0, 4), dtype=np.int32)
+
+        times, query_hashes = np.asarray(hashes).T
+        buckets = query_hashes & ((1 << self.hashbits) - 1)
+        hit_counts = np.minimum(self.depth, self.counts[buckets])
+        query_rows = np.repeat(np.arange(len(hashes)), hit_counts)
+        bucket_starts = np.cumsum(hit_counts) - hit_counts
+        slots = np.arange(len(query_rows)) - bucket_starts[query_rows]
+        values = self.table[buckets[query_rows], slots]
+
+        hits = np.empty((len(query_rows), 4), dtype=np.int32)
+        hits[:, 0] = (values >> self.maxtimebits) - 1
+        reference_times = (values & ((1 << self.maxtimebits) - 1)).astype(np.int32)
+        hits[:, 1] = reference_times - times[query_rows]
+        hits[:, 2] = buckets[query_rows]
+        hits[:, 3] = times[query_rows]
         return hits
 
     def save(self, name, params=None, file_object=None):
@@ -186,7 +179,7 @@ class HashTable(object):
         if file_object:
             f = file_object
         else:
-            f = gzip.open(name, 'wb')
+            f = gzip.open(name, 'wb', compresslevel=1)
         pickle.dump(self, f, pickle.HIGHEST_PROTOCOL)
         self.dirty = False
         nhashes = sum(self.counts)
