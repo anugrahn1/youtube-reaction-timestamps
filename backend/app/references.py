@@ -6,6 +6,7 @@ from urllib.parse import quote_plus, urlparse
 
 import yt_dlp
 
+from app.audio import download_audio_file
 from app.runtime import get_media_tool, get_work_dir, youtube_options
 from app.youtube import extract_video_id
 
@@ -127,48 +128,9 @@ def reference_path(track_name: str, youtube_url: str) -> Path:
     return REFERENCE_DIR / video_id / f"{sanitize_filename(track_name)}.wav"
 
 
-def download_reference(
-    track_name: str,
-    youtube_url: str,
-) -> Path:
-    reference_dir = reference_path(track_name, youtube_url).parent
-    reference_dir.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    safe_track_name = sanitize_filename(
-        track_name
-    )
-
-    output_path = (
-        reference_dir
-        / f"{safe_track_name}.%(ext)s"
-    )
-
-    options = {
-        **youtube_options(),
-        "format": "140/bestaudio",
-        "outtmpl": str(output_path),
-        "quiet": True,
-        "no_warnings": True,
-    }
-
-    with yt_dlp.YoutubeDL(options) as ydl:
-        info = ydl.extract_info(
-            youtube_url,
-            download=True,
-        )
-
-    downloaded_path = (
-        reference_dir
-        / f"{safe_track_name}.{info['ext']}"
-    )
-
-    wav_path = (
-        reference_dir
-        / f"{safe_track_name}.wav"
-    )
+def download_reference(track_name: str, youtube_url: str) -> Path:
+    wav_path = reference_path(track_name, youtube_url)
+    downloaded_path = download_audio_file(youtube_url, wav_path.parent, wav_path.name.removesuffix(".wav"))
 
     temporary_wav = wav_path.with_suffix(".tmp.wav")
     subprocess.run(
