@@ -27,55 +27,31 @@ class AudioMatch:
     window_start: float
 
 
-def get_audio_duration(
-    audio_path: Path,
-) -> float:
+def get_audio_duration(audio_path: Path) -> float:
     command = [
         get_media_tool("ffprobe"),
-        "-v",
-        "error",
-        "-show_entries",
-        "format=duration",
-        "-of",
-        "default=noprint_wrappers=1:nokey=1",
+        "-v", "error",
+        "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1",
         str(audio_path),
     ]
-
-    return float(
-        subprocess.check_output(
-            command,
-            text=True,
-        )
-    )
+    return float(subprocess.check_output(command, text=True))
 
 
-def create_window(
-    audio_path: Path,
-    start: int,
-    window_dir: Path,
-) -> Path:
-    window_path = (
-        window_dir
-        / f"window_{start}.wav"
-    )
+def create_window(audio_path: Path, start: int, window_dir: Path) -> Path:
+    window_path = window_dir / f"window_{start}.wav"
 
     # Match audfprint's PCM input so it can read each window directly.
     subprocess.run(
         [
             get_media_tool("ffmpeg"),
             "-y",
-            "-ss",
-            str(start),
-            "-i",
-            str(audio_path),
-            "-t",
-            str(WINDOW_SIZE),
-            "-af",
-            "aformat=sample_fmts=s16",
-            "-ac",
-            "1",
-            "-ar",
-            str(FINGERPRINT_SAMPLE_RATE),
+            "-ss", str(start),
+            "-i", str(audio_path),
+            "-t", str(WINDOW_SIZE),
+            "-af", "aformat=sample_fmts=s16",
+            "-ac", "1",
+            "-ar", str(FINGERPRINT_SAMPLE_RATE),
             str(window_path),
         ],
         stdout=subprocess.DEVNULL,
@@ -91,32 +67,10 @@ def create_windows(
     duration: float,
     window_dir: Path,
 ) -> list[Path]:
-    window_dir.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    starts = range(
-        0,
-        int(duration),
-        STEP,
-    )
-
-    with ThreadPoolExecutor(
-        max_workers=8,
-    ) as executor:
-        windows = list(
-            executor.map(
-                lambda start: create_window(
-                    audio_path,
-                    start,
-                    window_dir,
-                ),
-                starts,
-            )
-        )
-
-    return windows
+    window_dir.mkdir(parents=True, exist_ok=True)
+    starts = range(0, int(duration), STEP)
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        return list(executor.map(lambda start: create_window(audio_path, start, window_dir), starts))
 
 
 def match_windows(windows: list[Path], database_path: Path) -> str:
@@ -131,9 +85,7 @@ def match_windows(windows: list[Path], database_path: Path) -> str:
     )
 
 
-def parse_matches(
-    output: str,
-) -> list[AudioMatch]:
+def parse_matches(output: str) -> list[AudioMatch]:
     pattern = (
         r"Matched\s+"
         r"([\d.]+)\s+s starting at\s+"
@@ -147,37 +99,18 @@ def parse_matches(
         r"(\d+)\s+common hashes"
     )
 
-    matches = []
-
-    for match in re.finditer(
-        pattern,
-        output,
-    ):
-        matches.append(
-            AudioMatch(
-                match_duration=float(
-                    match.group(1)
-                ),
-                query_start=float(
-                    match.group(2)
-                ),
-                window_start=float(
-                    match.group(3)
-                ),
-                reference_start=float(
-                    match.group(4)
-                ),
-                track=match.group(5),
-                common_hashes=int(
-                    match.group(6)
-                ),
-                total_hashes=int(
-                    match.group(7)
-                ),
-            )
+    return [
+        AudioMatch(
+            match_duration=float(match.group(1)),
+            query_start=float(match.group(2)),
+            window_start=float(match.group(3)),
+            reference_start=float(match.group(4)),
+            track=match.group(5),
+            common_hashes=int(match.group(6)),
+            total_hashes=int(match.group(7)),
         )
-
-    return matches
+        for match in re.finditer(pattern, output)
+    ]
 
 
 def find_track_timestamps(
@@ -186,10 +119,7 @@ def find_track_timestamps(
 ) -> dict[str, float]:
     total_start = perf_counter()
 
-    duration = get_audio_duration(
-        audio_path
-    )
-
+    duration = get_audio_duration(audio_path)
     print(f"Reaction duration: {duration:.1f}s")
     start = perf_counter()
     with TemporaryDirectory(prefix="fingerprint-windows-", dir=get_data_dir()) as window_dir:
@@ -199,53 +129,22 @@ def find_track_timestamps(
         start = perf_counter()
         output = match_windows(windows, database_path)
 
-    print(
-        f"Audfprint completed in "
-        f"{perf_counter() - start:.2f}s"
-    )
+    print(f"Audfprint completed in {perf_counter() - start:.2f}s")
 
     start = perf_counter()
-
-    matches = parse_matches(
-        output
-    )
-
-    print(
-        f"Parsed {len(matches)} matches "
-        f"in {perf_counter() - start:.2f}s"
-    )
+    matches = parse_matches(output)
+    print(f"Parsed {len(matches)} matches in {perf_counter() - start:.2f}s")
 
     detected_tracks = {}
-
     for match in matches:
         if match.match_duration < MIN_MATCH_DURATION:
             continue
 
-        detection_time = (
-            match.window_start
-            + match.query_start
-        )
+        # Subtract the position within the original song to estimate its start.
+        estimated_start = match.window_start + match.query_start - match.reference_start
+        if estimated_start >= 0:
+            detected_tracks.setdefault(match.track, estimated_start)
 
-        estimated_start = (
-            detection_time
-            - match.reference_start
-        )
-
-        if estimated_start < 0:
-            continue
-
-        if match.track in detected_tracks:
-            continue
-
-        detected_tracks[
-            match.track
-        ] = estimated_start
-
-    print(
-        f"Total fingerprinting time: "
-        f"{perf_counter() - total_start:.2f}s"
-    )
-
+    print(f"Total fingerprinting time: {perf_counter() - total_start:.2f}s")
     audio_path.unlink()
-
     return detected_tracks
