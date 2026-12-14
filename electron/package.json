@@ -1,0 +1,19 @@
+{
+  "name": "youtube-reaction-timestamps-desktop",
+  "version": "1.0.0",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "npm --prefix ../frontend run build -- --mode desktop && electron .",
+    "package": "bash scripts/prepare-release.sh && electron-forge package",
+    "make": "npm run package && bash scripts/make-dmg.sh"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^8.0.1",
+    "electron": "45.7.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.5"
+  },
+  "productName": "YouTube Reaction Timestamps",
+  "description": "Generate song timestamps for YouTube reaction videos"
+}
