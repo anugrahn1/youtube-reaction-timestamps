@@ -14,46 +14,14 @@ REFERENCE_DIR = get_work_dir("references")
 
 
 def normalize_text(text: str) -> str:
-    text = text.lower()
-
-    # Remove featured artist information.
-    text = re.sub(
-        r"\s*\(feat\..*?\)",
-        "",
-        text,
-    )
-
-    text = re.sub(
-        r"\s*\[feat\..*?\]",
-        "",
-        text,
-    )
-
-    # Remove punctuation.
-    text = re.sub(
-        r"[^a-z0-9\s]",
-        " ",
-        text,
-    )
-
-    # Collapse whitespace.
-    text = re.sub(
-        r"\s+",
-        " ",
-        text,
-    )
-
-    return text.strip()
+    text = re.sub(r"\s*\(feat\..*?\)", "", text.lower())
+    text = re.sub(r"\s*\[feat\..*?\]", "", text)
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    return " ".join(text.split())
 
 
-def sanitize_filename(
-    track_name: str,
-) -> str:
-    return re.sub(
-        r'[\\/:*?"<>|]',
-        " - ",
-        track_name,
-    ).strip()
+def sanitize_filename(track_name: str) -> str:
+    return re.sub(r'[\\/:*?"<>|]', " - ", track_name).strip()
 
 
 def _load_album(album_url: str) -> dict:
@@ -123,91 +91,35 @@ def search_album(
 ) -> list[tuple[str, str]]:
     query = f"{artist} {album}"
 
-    search_url = (
-        "https://music.youtube.com/search"
-        f"?q={quote_plus(query)}"
-        "#albums"
-    )
-
-    search_options = {**youtube_options(), "extract_flat": True}
-
-    print(
-        f"Searching YouTube Music for: {query}"
-    )
-
-    with yt_dlp.YoutubeDL(search_options) as ydl:
-        results = ydl.extract_info(
-            search_url,
-            download=False,
-        )
+    search_url = f"https://music.youtube.com/search?q={quote_plus(query)}#albums"
+    print(f"Searching YouTube Music for: {query}")
+    with yt_dlp.YoutubeDL({**youtube_options(), "extract_flat": True}) as ydl:
+        results = ydl.extract_info(search_url, download=False)
 
     entries = results.get("entries") or []
-
-    print(
-        f"Found {len(entries)} album candidates"
-    )
-
+    print(f"Found {len(entries)} album candidates")
     if not entries:
-        raise ValueError(
-            f"No YouTube Music album results "
-            f"found for {query}"
-        )
-
-    album_id = None
+        raise ValueError(f"No YouTube Music album results found for {query}")
 
     for entry in entries:
-        candidate_id = entry and entry.get("id")
-
-        if candidate_id and candidate_id.startswith(
-            "MPREb_"
-        ):
-            album_id = candidate_id
+        album_id = entry and entry.get("id")
+        if album_id and album_id.startswith("MPREb_"):
             break
+    else:
+        raise ValueError(f"Could not find a YouTube Music album for {artist} - {album}")
 
-    if not album_id:
-        raise ValueError(
-            f"Could not find a YouTube Music "
-            f"album for {artist} - {album}"
-        )
-
-    album_url = (
-        f"https://music.youtube.com/browse/"
-        f"{album_id}"
-    )
-
-    print(
-        f"Selected album: {album_id}"
-    )
-
+    album_url = f"https://music.youtube.com/browse/{album_id}"
+    print(f"Selected album: {album_id}")
     release = _load_album(album_url)
     if verify and not (
         album_title_matches(release.get("title") or "", album) and _album_artist_matches(release, artist)
     ):
         raise ValueError("The catalog result did not match the artist and album in the video title.")
 
-    album_tracks = _album_tracklist(release)
-
-    # Remove duplicate normalized titles while
-    # preserving the album's original order.
-    seen = set()
-    tracks = []
-
-    for title, youtube_url in album_tracks:
-        normalized_title = normalize_text(title)
-
-        if normalized_title in seen:
-            continue
-
-        seen.add(normalized_title)
-
-        tracks.append(
-            (
-                title,
-                youtube_url,
-            )
-        )
-
-    return tracks
+    tracks = {}
+    for title, youtube_url in _album_tracklist(release):
+        tracks.setdefault(normalize_text(title), (title, youtube_url))
+    return list(tracks.values())
 
 
 def reference_path(track_name: str, youtube_url: str) -> Path:
