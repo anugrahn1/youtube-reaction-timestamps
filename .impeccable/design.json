@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T06:45:32.351Z",
+  "title": "Design System: YouTube Reaction Timestamps",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#f5f7fa",
+        "tonalRamp": [
+          "oklch(15% 0.0015 258.3)",
+          "oklch(26% 0.0027 258.3)",
+          "oklch(37% 0.0039 258.3)",
+          "oklch(48% 0.0045 258.3)",
+          "oklch(60% 0.0039 258.3)",
+          "oklch(72% 0.0029 258.3)",
+          "oklch(84% 0.0016 258.3)",
+          "oklch(95% 0.0007 258.3)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(37% 0.0000 0.0)",
+          "oklch(48% 0.0000 0.0)",
+          "oklch(60% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#172334",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#4b5c71",
+        "tonalRamp": [
+          "oklch(15% 0.0133 253.9)",
+          "oklch(26% 0.0241 253.9)",
+          "oklch(37% 0.0346 253.9)",
+          "oklch(48% 0.0402 253.9)",
+          "oklch(60% 0.0342 253.9)",
+          "oklch(72% 0.0253 253.9)",
+          "oklch(84% 0.0141 253.9)",
+          "oklch(95% 0.0060 253.9)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "canonical": "#d8e0e9",
+        "tonalRamp": [
+          "oklch(15% 0.0050 251.2)",
+          "oklch(26% 0.0090 251.2)",
+          "oklch(37% 0.0129 251.2)",
+          "oklch(48% 0.0150 251.2)",
+          "oklch(60% 0.0128 251.2)",
+          "oklch(72% 0.0095 251.2)",
+          "oklch(84% 0.0053 251.2)",
+          "oklch(95% 0.0023 251.2)"
+        ]
+      },
+      "input-line": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "canonical": "#78899c",
+        "tonalRamp": [
+          "oklch(15% 0.0105 253.0)",
+          "oklch(26% 0.0191 253.0)",
+          "oklch(37% 0.0274 253.0)",
+          "oklch(48% 0.0319 253.0)",
+          "oklch(60% 0.0271 253.0)",
+          "oklch(72% 0.0201 253.0)",
+          "oklch(84% 0.0112 253.0)",
+          "oklch(95% 0.0048 253.0)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "#2154b5",
+        "tonalRamp": [
+          "oklch(15% 0.0540 261.6)",
+          "oklch(26% 0.0982 261.6)",
+          "oklch(37% 0.1408 261.6)",
+          "oklch(48% 0.1637 261.6)",
+          "oklch(60% 0.1391 261.6)",
+          "oklch(72% 0.1031 261.6)",
+          "oklch(84% 0.0573 261.6)",
+          "oklch(95% 0.0245 261.6)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Deep Blue",
+        "canonical": "#194492",
+        "tonalRamp": [
+          "oklch(15% 0.0454 261.1)",
+          "oklch(26% 0.0825 261.1)",
+          "oklch(37% 0.1183 261.1)",
+          "oklch(48% 0.1376 261.1)",
+          "oklch(60% 0.1169 261.1)",
+          "oklch(72% 0.0867 261.1)",
+          "oklch(84% 0.0481 261.1)",
+          "oklch(95% 0.0206 261.1)"
+        ]
+      },
+      "primary-tint": {
+        "role": "primary",
+        "displayName": "Blue Tint",
+        "canonical": "#edf3ff",
+        "tonalRamp": [
+          "oklch(15% 0.0057 264.5)",
+          "oklch(26% 0.0104 264.5)",
+          "oklch(37% 0.0149 264.5)",
+          "oklch(48% 0.0173 264.5)",
+          "oklch(60% 0.0147 264.5)",
+          "oklch(72% 0.0109 264.5)",
+          "oklch(84% 0.0061 264.5)",
+          "oklch(95% 0.0026 264.5)"
+        ]
+      },
+      "selection": {
+        "role": "primary",
+        "displayName": "Selection Blue",
+        "canonical": "#d7e5ff",
+        "tonalRamp": [
+          "oklch(15% 0.0127 262.9)",
+          "oklch(26% 0.0231 262.9)",
+          "oklch(37% 0.0332 262.9)",
+          "oklch(48% 0.0386 262.9)",
+          "oklch(60% 0.0328 262.9)",
+          "oklch(72% 0.0243 262.9)",
+          "oklch(84% 0.0135 262.9)",
+          "oklch(95% 0.0058 262.9)"
+        ]
+      },
+      "player": {
+        "role": "neutral",
+        "displayName": "Player Backdrop",
+        "canonical": "#131b28",
+        "tonalRamp": [
+          "oklch(15% 0.0093 259.9)",
+          "oklch(26% 0.0170 259.9)",
+          "oklch(37% 0.0243 259.9)",
+          "oklch(48% 0.0283 259.9)",
+          "oklch(60% 0.0240 259.9)",
+          "oklch(72% 0.0178 259.9)",
+          "oklch(84% 0.0099 259.9)",
+          "oklch(95% 0.0042 259.9)"
+        ]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "Primary Button Text",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(37% 0.0000 0.0)",
+          "oklch(48% 0.0000 0.0)",
+          "oklch(60% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Dark Theme Canvas",
+        "canonical": "#111822",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Theme Surface",
+        "canonical": "#1a2533",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Theme Ink",
+        "canonical": "#edf3fa",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Theme Muted Ink",
+        "canonical": "#aab9cb",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Theme Divider",
+        "canonical": "#344559",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-input-line": {
+        "role": "neutral",
+        "displayName": "Dark Theme Control Border",
+        "canonical": "#72859d",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "Dark Theme Action Blue",
+        "canonical": "#9dbbff",
+        "tonalRamp": [
+          "oklch(15% 0.0540 261.6)",
+          "oklch(26% 0.0982 261.6)",
+          "oklch(37% 0.1408 261.6)",
+          "oklch(48% 0.1637 261.6)",
+          "oklch(60% 0.1391 261.6)",
+          "oklch(72% 0.1031 261.6)",
+          "oklch(84% 0.0573 261.6)",
+          "oklch(95% 0.0245 261.6)"
+        ]
+      },
+      "dark-on-primary": {
+        "role": "neutral",
+        "displayName": "Dark Theme Primary Button Text",
+        "canonical": "#112643",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-primary-hover": {
+        "role": "primary",
+        "displayName": "Dark Theme Deep Blue",
+        "canonical": "#bdd0ff",
+        "tonalRamp": [
+          "oklch(15% 0.0540 261.6)",
+          "oklch(26% 0.0982 261.6)",
+          "oklch(37% 0.1408 261.6)",
+          "oklch(48% 0.1637 261.6)",
+          "oklch(60% 0.1391 261.6)",
+          "oklch(72% 0.1031 261.6)",
+          "oklch(84% 0.0573 261.6)",
+          "oklch(95% 0.0245 261.6)"
+        ]
+      },
+      "dark-primary-tint": {
+        "role": "primary",
+        "displayName": "Dark Theme Blue Tint",
+        "canonical": "#283d5b",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-selection": {
+        "role": "primary",
+        "displayName": "Dark Theme Selection Blue",
+        "canonical": "#405d89",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      },
+      "dark-player": {
+        "role": "neutral",
+        "displayName": "Dark Theme Player Backdrop",
+        "canonical": "#0e151f",
+        "tonalRamp": [
+          "oklch(15% 0.0121 257.1)",
+          "oklch(26% 0.0219 257.1)",
+          "oklch(37% 0.0314 257.1)",
+          "oklch(48% 0.0366 257.1)",
+          "oklch(60% 0.0311 257.1)",
+          "oklch(72% 0.0230 257.1)",
+          "oklch(84% 0.0128 257.1)",
+          "oklch(95% 0.0055 257.1)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The page title."
+      },
+      "panel-title": {
+        "displayName": "Panel Title",
+        "purpose": "Headings for workspace panels."
+      },
+      "guide-title": {
+        "displayName": "Guide Title",
+        "purpose": "Headings for numbered guide steps."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, guide paragraphs, and URL input text."
+      },
+      "track-title": {
+        "displayName": "Track Title",
+        "purpose": "Song titles and video captions."
+      },
+      "label": {
+        "displayName": "Control Label",
+        "purpose": "Button text and visible URL field labels."
+      },
+      "timestamp": {
+        "displayName": "Timestamp",
+        "purpose": "Fixed-width timecodes in the timestamp list."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "track-chevron-transition",
+        "value": "transform 160ms cubic-bezier(0.2, 0.75, 0.25, 1)",
+        "purpose": "Moves the chevron 3px on hover, focus, or after an in-app jump. Reduced-motion preferences remove the transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "workspace-stack",
+        "value": "760px"
+      },
+      {
+        "name": "compact",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Advances the workflow and uses a muted fill while processing.",
+      "html": "<button class=\"ds-button ds-button-primary\" type=\"button\">Find timestamps</button>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\nbutton, input { font: inherit; }\n.ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 14px; border: 1px solid transparent; border-radius: var(--radius-control, 8px); font-size: 0.875rem; font-weight: 650; cursor: pointer; }\n.ds-button svg { flex: none; width: 16px; height: 16px; }\n.ds-button-primary { background: var(--color-primary, #2154b5); color: var(--color-on-primary, #ffffff); }\n.ds-button-primary:hover:not(:disabled) { background: var(--color-primary-hover, #194492); }\n.ds-button-primary:disabled { background: var(--color-line, #d8e0e9); color: var(--color-muted, #4b5c71); cursor: default; }\n.ds-button:focus-visible { outline: 2px solid var(--color-primary, #2154b5); outline-offset: 3px; }\n.ds-button:active { border-style: solid; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Keeps an alternate operation available beside the main action.",
+      "html": "<button class=\"ds-button ds-button-secondary\" type=\"button\">Change album</button>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\nbutton, input { font: inherit; }\n.ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 14px; border: 1px solid transparent; border-radius: var(--radius-control, 8px); font-size: 0.875rem; font-weight: 650; cursor: pointer; }\n.ds-button svg { flex: none; width: 16px; height: 16px; }\n.ds-button-secondary { background: var(--color-surface, #ffffff); border-color: var(--color-input-line, #78899c); color: var(--color-ink, #172334); }\n.ds-button-secondary:hover { color: var(--color-primary, #2154b5); border-color: var(--color-primary, #2154b5); background: var(--color-primary-tint, #edf3ff); }\n.ds-button:focus-visible { outline: 2px solid var(--color-primary, #2154b5); outline-offset: 3px; }\n.ds-button:active { border-style: solid; }"
+    },
+    {
+      "name": "Panel Button",
+      "kind": "button",
+      "refersTo": "button-panel",
+      "description": "Fits a secondary action such as copying into a panel header.",
+      "html": "<div class=\"ds-panel-header\"><button class=\"ds-button ds-button-secondary\" type=\"button\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/></svg>Copy timestamps</button></div>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\nbutton, input { font: inherit; }\n.ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 14px; border: 1px solid transparent; border-radius: var(--radius-control, 8px); font-size: 0.875rem; font-weight: 650; cursor: pointer; }\n.ds-button svg { flex: none; width: 16px; height: 16px; }\n.ds-button-secondary { background: var(--color-surface, #ffffff); border-color: var(--color-input-line, #78899c); color: var(--color-ink, #172334); }\n.ds-button-secondary:hover { color: var(--color-primary, #2154b5); border-color: var(--color-primary, #2154b5); background: var(--color-primary-tint, #edf3ff); }\n.ds-panel-header .ds-button { min-height: 36px; padding: 6px 10px; }\n.ds-button:focus-visible { outline: 2px solid var(--color-primary, #2154b5); outline-offset: 3px; }\n.ds-button:active { border-style: solid; }"
+    },
+    {
+      "name": "URL Field",
+      "kind": "input",
+      "refersTo": "input-url",
+      "description": "Labels a YouTube video or YouTube Music album URL.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-reaction-url\">YouTube video URL</label><input class=\"ds-text-input\" id=\"ds-reaction-url\" type=\"url\" placeholder=\"Paste a YouTube URL...\">",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\nbutton, input { font: inherit; }\n.ds-field-label { display: block; margin-bottom: 7px; font-size: 0.875rem; font-weight: 650; }\n.ds-text-input { min-width: 0; flex: 1 1 auto; min-height: 44px; padding: 8px 13px; border: 1px solid var(--color-input-line, #78899c); border-radius: var(--radius-control, 8px); background: var(--color-surface, #ffffff); color: var(--color-ink, #172334); caret-color: var(--color-primary, #2154b5); }\n.ds-text-input::placeholder { color: var(--color-muted, #4b5c71); }\n.ds-text-input { box-sizing: border-box; width: 100%; }\n.ds-text-input:focus-visible { outline: 2px solid var(--color-primary, #2154b5); outline-offset: 3px; }\n.ds-text-input:active { caret-color: var(--color-primary, #2154b5); }"
+    },
+    {
+      "name": "Navigation Link",
+      "kind": "nav",
+      "refersTo": "navigation-link",
+      "description": "Pairs a compact label with the current-page tint.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"#/how-it-works\" aria-current=\"page\">How it works</a></nav>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\n.ds-logo, .ds-nav a { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; border-radius: var(--radius-control, 8px); }\n.ds-nav { display: flex; align-items: center; gap: 4px; }\n.ds-nav a { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; border-radius: var(--radius-control, 8px); }\n.ds-nav a:hover, .ds-nav a[aria-current=\"page\"] { color: var(--color-primary, #2154b5); background: var(--color-primary-tint, #edf3ff); }\n.ds-nav a { box-sizing: border-box; }\n.ds-nav a:focus-visible { outline: 2px solid var(--color-primary, #2154b5); outline-offset: 3px; }\n.ds-nav a[aria-current=\"page\"]:active { background: var(--color-primary-tint, #edf3ff); }"
+    },
+    {
+      "name": "Workspace Panel",
+      "kind": "card",
+      "refersTo": "workspace-panel",
+      "description": "Frames an album or reaction with a divided heading and a separate content area.",
+      "html": "<section class=\"ds-workspace-panel\"><div class=\"ds-panel-header\"><h2>Reaction video</h2></div><div class=\"ds-reaction-video-player\" aria-hidden=\"true\"></div><p class=\"ds-reaction-video-title\">Evening Signals · Full album reaction</p></section>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\n.ds-workspace-panel { min-width: 0; overflow: hidden; background: var(--color-surface, #ffffff); border: 1px solid var(--color-line, #d8e0e9); border-radius: var(--radius-panel, 12px); }\n.ds-panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 65px; padding: 10px var(--space-panel, 20px); border-bottom: 1px solid var(--color-line, #d8e0e9); }\n.ds-panel-header h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }\n.ds-reaction-video-player { aspect-ratio: 16 / 9; background: var(--color-player, #131b28); }\n.ds-reaction-video-title { padding: var(--space-row, 12px) var(--space-panel, 20px); font-size: 0.9375rem; font-weight: 600; overflow-wrap: anywhere; }\n.ds-panel-header { box-sizing: border-box; }\n.ds-panel-header h2, .ds-reaction-video-title { margin: 0; }"
+    },
+    {
+      "name": "Album Cover Fallback",
+      "kind": "custom",
+      "refersTo": "album-cover-fallback",
+      "description": "Maintains the album identity row when no cover is available.",
+      "html": "<div class=\"ds-album-cover ds-album-cover-empty\" aria-hidden=\"true\"><svg aria-hidden=\"true\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M7 12a5 5 0 0 1 5-5m5 5a5 5 0 0 1-5 5\"/></svg></div>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\n.ds-album-cover { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 6px; object-fit: cover; }\n.ds-album-cover-empty { display: grid; place-items: center; background: var(--color-primary-tint, #edf3ff); color: var(--color-primary, #2154b5); }\n.ds-album-cover-empty svg { width: 22px; height: 22px; }"
+    },
+    {
+      "name": "Timestamp Row",
+      "kind": "custom",
+      "refersTo": "track-row",
+      "description": "Aligns timecodes beside clickable, wrapping titles and marks the last in-app jump.",
+      "html": "<ol class=\"ds-track-list\" aria-label=\"Song timestamps\"><li><button class=\"ds-track\" type=\"button\"><span class=\"ds-track-number\">01</span><time class=\"ds-track-time\" datetime=\"PT84S\">1:24</time><span class=\"ds-track-name\">Opening Lines</span><svg class=\"ds-track-arrow\" aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li><li><button class=\"ds-track ds-track-jumped\" type=\"button\"><span class=\"ds-track-number\">02</span><time class=\"ds-track-time\" datetime=\"PT318S\">5:18</time><span class=\"ds-track-name\">Window Seat</span><svg class=\"ds-track-arrow\" aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li></ol>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\nbutton, input { font: inherit; }\n.ds-track-list { list-style: none; padding: 0; margin: 0; }\n.ds-track-list li { border-bottom: 1px solid var(--color-line, #d8e0e9); }\n.ds-track { display: grid; grid-template-columns: 2ch 8ch minmax(0, 1fr) 16px; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 9px var(--space-panel, 20px); border: 0; background: var(--color-surface, #ffffff); color: var(--color-ink, #172334); font-size: 0.9375rem; text-align: start; cursor: pointer; }\n.ds-track:hover, .ds-track:focus-visible, .ds-track-jumped { background: var(--color-primary-tint, #edf3ff); }\n.ds-track:focus-visible { outline: 2px solid var(--color-primary, #2154b5); outline-offset: 3px; }\n.ds-track:focus-visible { position: relative; outline-offset: -3px; }\n.ds-track-number, .ds-track-time { font-variant-numeric: tabular-nums; white-space: nowrap; }\n.ds-track-time { font-variant-numeric: tabular-nums; white-space: nowrap; }\n.ds-track-name { font-weight: 600; overflow-wrap: anywhere; }\n.ds-track-arrow { width: 16px; height: 16px; color: var(--color-muted, #4b5c71); transition: transform 160ms cubic-bezier(0.2, 0.75, 0.25, 1); }\n.ds-track:hover .ds-track-arrow, .ds-track:focus-visible .ds-track-arrow, .ds-track-jumped .ds-track-arrow { color: var(--color-primary, #2154b5); transform: translateX(3px); }\n.ds-track-number { font-size: 0.875rem; color: var(--color-muted, #4b5c71); }\n.ds-track:active:not(:hover):not(:focus-visible):not(.ds-track-jumped) { background: var(--color-surface, #ffffff); }\n@media (max-width: 480px) { .ds-track { gap: 9px; padding-inline: 14px; } }\n@media (prefers-reduced-motion: reduce) { .ds-track-arrow { transition: none; } }"
+    },
+    {
+      "name": "Status Message",
+      "kind": "custom",
+      "refersTo": "status-message",
+      "description": "Keeps progress or validation feedback beside the affected controls.",
+      "html": "<p class=\"ds-message\" role=\"status\">Identifying the album...</p>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\n.ds-message { width: fit-content; margin-top: 12px; padding: 8px 12px; background: var(--color-surface, #ffffff); border: 1px solid var(--color-line, #d8e0e9); border-radius: var(--radius-control, 8px); color: var(--color-ink, #172334); overflow-wrap: anywhere; }\n.ds-message { font-size: 0.875rem; margin-bottom: 0; }"
+    },
+    {
+      "name": "Dark Mode Toggle",
+      "kind": "button",
+      "refersTo": "theme-toggle",
+      "description": "Switches the appearance across routes and remembers the preference.",
+      "html": "<button class=\"ds-button ds-button-secondary ds-theme-toggle\" type=\"button\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.5 6.5 0 0 0 8.268 8.268c.344-.215.825-.004.803.401Z\" stroke-linejoin=\"round\"/></svg>Dark mode</button>",
+      "css": ":host { color: var(--color-ink, #172334); font: 400 1rem / 1.5 var(--font-body, \"DM Sans\", system-ui, sans-serif); }\nbutton, input { font: inherit; }\n.ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 14px; border: 1px solid transparent; border-radius: var(--radius-control, 8px); font-size: 0.875rem; font-weight: 650; cursor: pointer; }\n.ds-button svg { flex: none; width: 16px; height: 16px; }\n.ds-button-secondary { background: var(--color-surface, #ffffff); border-color: var(--color-input-line, #78899c); color: var(--color-ink, #172334); }\n.ds-button-secondary:hover { color: var(--color-primary, #2154b5); border-color: var(--color-primary, #2154b5); background: var(--color-primary-tint, #edf3ff); }\n.ds-button:focus-visible { outline: 2px solid var(--color-primary, #2154b5); outline-offset: 3px; }\n.ds-button:active { border-style: solid; }\n.ds-theme-toggle { min-height: 36px; padding: 6px 10px; white-space: nowrap; }\n.ds-theme-toggle[aria-pressed=\"true\"] { color: var(--color-primary, #2154b5); border-color: var(--color-primary, #2154b5); background: var(--color-primary-tint, #edf3ff); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Usual",
+    "overview": "Finding a song should feel as direct as opening a video chapter. Take the legibility of timecodes from YouTube chapters and the row spacing and title hierarchy from Spotify track lists. Cool surfaces and blue actions carry across light and dark themes.\n\nThe track list and player belong together. Album information anchors the list, the timestamps line up vertically, and long song titles wrap where they need to. The guide carries the same type and colors into a narrower, numbered reading layout.",
+    "keyCharacteristics": [
+      "Cool canvas with bordered work surfaces in both themes.",
+      "Blue monospaced timecodes and wrap-friendly song titles.",
+      "A side-by-side player and track list that stack with the album and timestamps first."
+    ],
+    "rules": [
+      {
+        "name": "The Blue Cue Rule",
+        "body": "Use action blue for primary controls, timecodes, and focus, and use its tint for the row or navigation surface behind them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Timecode Column Rule",
+        "body": "Keep the timecode on one line and let the song title wrap. Reserve an 8ch column for the clock so minute and hour formats can share the same alignment.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do give primary actions a filled blue button and secondary actions an outlined button.",
+      "Do keep timestamp rows at least 48px tall and allow them to grow with their titles.",
+      "Do put the album or timestamp panel first when the workspace stacks at 760px or below."
+    ],
+    "donts": [
+      "Don't add drop shadows to workspace panels.",
+      "Don't wrap timecodes or truncate song titles to enforce a uniform row height.",
+      "Don't communicate keyboard focus through tint alone. Keep the 2px blue outline."
+    ]
+  }
+}
