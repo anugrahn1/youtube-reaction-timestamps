@@ -1,230 +1,39 @@
-
 # YouTube Reaction Timestamps
 
-Automatically generate timestamps for songs in YouTube reaction videos.
+Find where songs start in a YouTube album reaction. Paste the reaction URL, confirm the suggested album or supply a YouTube Music album link, then jump to a track or copy the timestamps. Audio matching runs locally.
 
-## Overview
+## Run on macOS
 
-YouTube reaction videos often contain an entire album or playlist, but finding where each song starts can be tedious. This project identifies the album being reacted to, fingerprints the reaction video's audio, and generates timestamps for each detected track.
-
-The result is a simple list of timestamps that can be used to jump directly to each song in the reaction video.
-
-## How It Works
-
-```text
-YouTube Reaction URL
-        │
-        ▼
-┌─────────────────────┐
-│ Extract Video Info  │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│ Identify Album      │
-│ Artist + Album      │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│ Get Album Tracklist │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│ Download Reaction   │
-│ Audio               │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│ Audio Fingerprinting│
-│      audfprint      │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│ Match Tracks +      │
-│ Calculate Timestamps│
-└──────────┬──────────┘
-           │
-           ▼
-      Timestamps
-```
-
-### Album Identification
-
-The backend extracts the reaction video's title and description and uses an LLM to identify the artist and album.
-
-If the album cannot be confidently identified, the user can provide a YouTube Music album URL manually.
-
-### Audio Fingerprinting
-
-The reaction video's audio is split into overlapping windows and compared against fingerprints generated from the album's tracks.
-
-The project uses [audfprint](https://github.com/dpwe/audfprint) for audio fingerprinting.
-
-For each detected track, the system estimates its starting timestamp by comparing the matched position in the reaction video with the corresponding position in the reference track.
-
-## Tech Stack
-
-### Frontend
-
-* React
-* TypeScript
-* Vite
-* React Router
-
-### Backend
-
-* Python
-* FastAPI
-* yt-dlp
-* audfprint
-* FFmpeg
-* Google Gemini API
-
-### Infrastructure
-
-* Docker
-* Docker Compose
-* AWS EC2
-
-## Project Structure
-
-```text
-.
-├── backend/
-│   ├── app/
-│   │   ├── audio.py
-│   │   ├── database.py
-│   │   ├── fingerprinting.py
-│   │   ├── llm.py
-│   │   ├── main.py
-│   │   ├── models.py
-│   │   ├── pipeline.py
-│   │   ├── reference_builder.py
-│   │   ├── references.py
-│   │   └── youtube.py
-│   ├── audio-test/
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── frontend/
-│   └── src/
-│
-├── docker-compose.yml
-└── README.md
-```
-
-## API
-
-### `POST /album`
-
-Identifies the album associated with a reaction video and returns its tracklist.
-
-### `POST /timestamps`
-
-Downloads and fingerprints the reaction video, matches its audio against the album tracks, and returns detected timestamps.
-
-Example response:
-
-```json
-{
-  "artist": "Artist",
-  "album": "Album",
-  "timestamps": [
-    {
-      "track_number": 1,
-      "track": "Track One",
-      "timestamp": 42.3
-    },
-    {
-      "track_number": 2,
-      "track": "Track Two",
-      "timestamp": 238.7
-    }
-  ]
-}
-```
-
-## Running Locally
-
-### Prerequisites
-
-* Docker
-* Docker Compose
-* A Google Gemini API key
-
-Create a `.env` file in the project root:
-
-```env
-GEMINI_API_KEY=your_api_key
-```
-
-Then build and start the backend:
+The desktop build targets Apple Silicon and macOS 14 Sonoma or later. For development, install Node.js 22.13 or later, uv, FFmpeg, and ffprobe.
 
 ```bash
-docker compose build
-docker compose up
+npm --prefix frontend ci
+npm --prefix electron ci
+uv venv --python 3.14 backend/.venv
+uv pip install --python backend/.venv/bin/python -r backend/requirements.txt
+npm --prefix electron start
 ```
 
-The API will be available at:
+Open **Settings** (⌘,) to add an optional Gemini key. Album links and clear titles are checked first. For age-restricted videos, confirm the video plays in your signed-in YouTube account, then choose **Use a browser session** or **Use a cookies file**. Save and restart to apply changes.
 
-```text
-http://localhost:8000
-```
+To build a DMG, install the Xcode Command Line Tools and run `npm --prefix electron run make`. The output is in `electron/out/make/`. For distribution signing and notarization, set `MACOS_SIGN_IDENTITY` and `MACOS_NOTARY_PROFILE`. [Electron code signing](https://www.electronjs.org/docs/latest/tutorial/code-signing)
 
-The frontend can be started separately with:
+## Run in a browser
 
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up --build
 ```
 
-For local development, the frontend uses:
+Open [localhost:8000](http://localhost:8000). Set `REACTION_TIMESTAMPS_PORT` in a root `.env` to use a different port, or set `GEMINI_API_KEY` to enable the Gemini fallback. For hot reload, run `npm --prefix frontend run dev` while Compose is running. Set `VITE_API_URL` if you changed the backend port.
 
-```text
-http://127.0.0.1:8000
+### Age-restricted videos in Docker
+
+Keep your Netscape-format YouTube cookies file outside the repo. Set `YOUTUBE_COOKIES_FILE=/data/youtube-cookies.txt` in `.env`, start Compose, then copy the file into the persistent volume. [yt-dlp cookie guidance](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies)
+
+```bash
+docker compose exec -T backend sh -c 'umask 077; cat > /data/youtube-cookies.tmp && mv /data/youtube-cookies.tmp /data/youtube-cookies.txt' < /path/to/youtube-cookies.txt
 ```
 
-unless `VITE_API_URL` is configured.
+## How it works
 
-## Deployment
-
-The backend is containerized so the same environment can be run locally and on a Linux server.
-
-The current deployment target is AWS EC2. Docker packages the Python environment and system dependencies, including FFmpeg and the audio fingerprinting code, into a reproducible image.
-
-Sensitive credentials such as API keys and YouTube authentication cookies are kept outside the Docker image and repository.
-
-## YouTube Authentication
-
-Some YouTube videos require an authenticated account, including certain age-restricted content.
-
-For those cases, the application uses a dedicated YouTube account rather than a personal account. Authentication credentials are stored on the server and are never committed to the repository.
-
-## Current Status
-
-🚧 **In development**
-
-* [x] Album identification
-* [x] Manual album selection
-* [x] Album tracklist retrieval
-* [x] Audio downloading
-* [x] Audio fingerprinting
-* [x] Track timestamp detection
-* [x] FastAPI backend
-* [x] Dockerized backend
-* [x] Local Docker testing
-* [ ] Production backend deployment
-* [ ] Production frontend deployment
-* [ ] Public web interface
-* [ ] Improved timestamp matching and edge-case handling
-
-## Why I Built This
-
-Reaction videos make it surprisingly difficult to find where individual songs begin, especially when a creator reacts to an entire album in one video.
-
-This project combines web APIs, audio processing, fingerprinting, and containerized deployment to automate that process.
+yt-dlp fetches the album tracklist and audio. FFmpeg cuts the reaction into overlapping windows, and [audfprint](https://github.com/dpwe/audfprint) matches those windows to the album tracks. The app caches reference audio and album fingerprint indexes.
