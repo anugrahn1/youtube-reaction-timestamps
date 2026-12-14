@@ -75,6 +75,24 @@ body {
     margin: 0;
 }
 
+.mac-title-bar {
+    --title-bar-height: 36px;
+}
+
+.mac-title-bar body {
+    padding-block-start: var(--title-bar-height);
+}
+
+.mac-title-bar body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--title-bar-height);
+    z-index: 1;
+    background: var(--color-surface);
+    app-region: drag;
+}
+
 h1,
 h2,
 h3,

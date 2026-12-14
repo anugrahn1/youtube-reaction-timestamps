@@ -3,6 +3,7 @@ export type Theme = "light" | "dark";
 declare global {
     interface Window {
         reactionAppearance?: {
+            usesMacTitleBar: boolean;
             readTheme: () => Promise<Theme>;
             saveTheme: (theme: Theme) => void;
         };

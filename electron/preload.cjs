@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("reactionAppearance", {
+    usesMacTitleBar: process.platform === "darwin",
     readTheme: () => ipcRenderer.invoke("appearance:read"),
     saveTheme: (theme) => ipcRenderer.send("appearance:save", theme),
 });

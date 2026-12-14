@@ -200,6 +200,7 @@ async function createWindow(openSettings = false) {
         title: "YouTube Reaction Timestamps",
         width: 1200,
         height: 800,
+        ...(process.platform === "darwin" && { titleBarStyle: "hiddenInset" }),
         webPreferences: {
             sandbox: true,
             contextIsolation: true,
