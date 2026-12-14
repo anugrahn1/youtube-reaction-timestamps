@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const { randomBytes } = require("node:crypto");
 const fs = require("node:fs");
@@ -39,20 +39,21 @@ function isAppFrame({ sender, senderFrame }) {
         && senderFrame.url.startsWith(`${origin}/`);
 }
 
-ipcMain.handle("appearance:read", (event) => {
-    if (!isAppFrame(event)) return "light";
-
+function readAppearance() {
     try {
         return fs.readFileSync(appearanceFile, "utf8").trim() === "dark" ? "dark" : "light";
     } catch (error) {
         if (error.code !== "ENOENT") log(`Appearance read failed: ${error.message}\n`);
         return "light";
     }
-});
+}
+
+ipcMain.handle("appearance:read", (event) => isAppFrame(event) ? readAppearance() : "light");
 
 ipcMain.on("appearance:save", (event, theme) => {
     if (!isAppFrame(event) || (theme !== "light" && theme !== "dark")) return;
 
+    if (process.platform === "darwin") nativeTheme.themeSource = theme;
     const temporaryFile = `${appearanceFile}.tmp`;
     try {
         fs.writeFileSync(temporaryFile, theme, { mode: 0o600 });
@@ -194,6 +195,7 @@ async function waitForFrontend(url) {
 }
 
 async function createWindow(openSettings = false) {
+    if (process.platform === "darwin") nativeTheme.themeSource = readAppearance();
     const window = new BrowserWindow({
         title: "YouTube Reaction Timestamps",
         width: 1200,
