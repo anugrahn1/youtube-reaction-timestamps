@@ -1,10 +1,22 @@
 services:
   backend:
-    platform: linux/amd64
-    env_file:
-      - .env
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
     ports:
-      - "8000:8000"
-    restart: unless-stopped
+      - "127.0.0.1:${REACTION_TIMESTAMPS_PORT:-8000}:8000"
+    environment:
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.5-flash-lite}"
+      YOUTUBE_COOKIES_FILE: "${YOUTUBE_COOKIES_FILE:-}"
+    volumes:
+      - app-data:/data
+    init: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 10s
+      timeout: 10s
+      start_period: 45s
+
+volumes:
+  app-data:

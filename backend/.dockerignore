@@ -1,9 +1,0 @@
-__pycache__/
-*.pyc
-.venv/
-.env
-audio/
-audio-test/references/
-audio-test/windows/
-audio-test/audfprint/tests/
-audio-test/audfprint-db/
