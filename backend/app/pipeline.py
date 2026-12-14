@@ -1,14 +1,30 @@
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Lock
+from time import monotonic
+
+from app.album_lookup import suggest_album
 from app.audio import download_audio
-from app.database import build_database
+from app.database import prepare_database
 from app.fingerprinting import find_track_timestamps
-from app.llm import find_album_metadata
 from app.references import (
     get_album_tracks,
     normalize_text,
-    search_album,
+    sanitize_filename,
 )
 from app.reference_builder import build_references
+from app.runtime import get_data_dir
 from app.youtube import extract_video_id, get_video_metadata
+
+
+ALBUM_CACHE_TTL = 600
+ALBUM_CACHE_SIZE = 32
+AlbumResolution = tuple[dict, list[tuple[str, str]]]
+_album_cache: OrderedDict[tuple[str, str | None], tuple[float, AlbumResolution]] = OrderedDict()
+_album_cache_lock = Lock()
 
 
 def get_thumbnail_url(youtube_url: str) -> str:
@@ -16,19 +32,30 @@ def get_thumbnail_url(youtube_url: str) -> str:
     return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
 
 
-def is_unknown(value: str | None) -> bool:
-    if not value:
-        return True
-
-    return value.strip().lower() == "unknown"
-
-
-def identify_album(
+def resolve_album(
     youtube_url: str,
     album_url: str | None = None,
-) -> dict:
+) -> AlbumResolution:
     video_id = extract_video_id(youtube_url)
+    cache_key = (video_id, album_url)
 
+    with _album_cache_lock:
+        cached = _album_cache.pop(cache_key, None)
+        if cached and cached[0] > monotonic():
+            _album_cache[cache_key] = cached
+            return deepcopy(cached[1])
+
+    result = _resolve_album(video_id, album_url)
+    if not result[0]["needs_manual_album"]:
+        with _album_cache_lock:
+            _album_cache[cache_key] = (monotonic() + ALBUM_CACHE_TTL, deepcopy(result))
+            _album_cache.move_to_end(cache_key)
+            if len(_album_cache) > ALBUM_CACHE_SIZE:
+                _album_cache.popitem(last=False)
+    return result
+
+
+def _resolve_album(video_id: str, album_url: str | None) -> AlbumResolution:
     print(f"Video ID: {video_id}")
 
     metadata = get_video_metadata(video_id)
@@ -38,61 +65,12 @@ def identify_album(
 
     print(f"Video: {title}")
 
-    album_metadata = find_album_metadata(
-        title,
-        description,
-    )
-
-    artist = album_metadata.artist
-    album = album_metadata.album
+    if album_url:
+        artist, album, album_tracks = get_album_tracks(album_url)
+    else:
+        artist, album, album_tracks = suggest_album(title, description)
 
     print(f"Album: {artist} - {album}")
-
-    # If Gemini could not identify the artist or
-    # album, do not search YouTube Music using
-    # "unknown".
-    if (
-        not album_url
-        and (
-            is_unknown(artist)
-            or is_unknown(album)
-        )
-    ):
-        print(
-            "Could not identify album. "
-            "Waiting for manual album selection."
-        )
-
-        return {
-            "video_id": video_id,
-            "video_title": title,
-            "artist": (
-                "Unknown"
-                if is_unknown(artist)
-                else artist
-            ),
-            "album": (
-                "Unknown"
-                if is_unknown(album)
-                else album
-            ),
-            "album_art_url": None,
-            "track_count": 0,
-            "album_url": None,
-            "tracks": [],
-            "needs_manual_album": True,
-        }
-
-    if album_url:
-        album_tracks = get_album_tracks(
-            album_url,
-        )
-    else:
-        album_tracks = search_album(
-            artist,
-            album,
-        )
-
     print(
         f"Tracklist: {len(album_tracks)} tracks"
     )
@@ -124,15 +102,20 @@ def identify_album(
                 start=1,
             )
         ],
-        "needs_manual_album": False,
-    }
+        "needs_manual_album": not album_tracks,
+    }, album_tracks
+
+
+def identify_album(youtube_url: str, album_url: str | None = None) -> dict:
+    album, _ = resolve_album(youtube_url, album_url)
+    return album
 
 
 def generate_timestamps(
     youtube_url: str,
     album_url: str | None = None,
 ) -> dict:
-    album_result = identify_album(
+    album_result, album_tracks = resolve_album(
         youtube_url,
         album_url,
     )
@@ -146,44 +129,25 @@ def generate_timestamps(
             "Please provide a YouTube Music album URL."
         )
 
-    album_tracks = [
-        (
-            track["track"],
-            "",
-        )
-        for track in album_result["tracks"]
-    ]
-
     video_id = album_result["video_id"]
 
-    audio_path = download_audio(video_id)
-
-    # Reconstruct the YouTube URLs for the selected
-    # album so the reference builder can download them.
-    if album_url:
-        album_tracks = get_album_tracks(
-            album_url,
-        )
-    else:
-        album_tracks = search_album(
-            album_result["artist"],
-            album_result["album"],
-        )
-
-    build_references(album_tracks)
-
-    build_database()
-
-    detected_tracks = find_track_timestamps(
-        audio_path
-    )
+    with TemporaryDirectory(prefix="timestamps-", dir=get_data_dir()) as directory:
+        job_dir = Path(directory)
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            reaction = executor.submit(download_audio, video_id, job_dir)
+            references = build_references(album_tracks)
+            database_path = prepare_database(references, job_dir / "fpdbase.pklz")
+            detected_tracks = find_track_timestamps(reaction.result(), database_path)
 
     print("Detected tracks:")
     for track in detected_tracks.items():
         print(repr(track))
 
-    timestamps = []
+    by_normalized_name: dict[str, float] = {}
+    for name, timestamp in detected_tracks.items():
+        by_normalized_name.setdefault(normalize_text(name), timestamp)
 
+    timestamps = []
     for track_number, (
         track_name,
         _,
@@ -192,21 +156,10 @@ def generate_timestamps(
         start=1,
     ):
         normalized_track_name = normalize_text(
-            track_name
+            sanitize_filename(track_name)
         )
 
-        detected_track = None
-
-        for detected_name, timestamp in (
-            detected_tracks.items()
-        ):
-            if (
-                normalize_text(detected_name)
-                == normalized_track_name
-            ):
-                detected_track = timestamp
-                break
-
+        detected_track = by_normalized_name.get(normalized_track_name)
         if detected_track is None:
             continue
 

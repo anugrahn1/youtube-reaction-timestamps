@@ -13,3 +13,14 @@ backend/audio-test/references/
 backend/audio-test/windows/
 backend/audio-test/audfprint/tests/
 backend/audio-test/audfprint-db/
+
+# Generated desktop artifacts and runtime data
+/backend/build/
+/backend/dist/
+/backend/audfprint-db/
+/electron/build/
+/electron/dist/
+/electron/out/
+/electron/resources/bin/
+/electron/node_modules/
+/electron/~/

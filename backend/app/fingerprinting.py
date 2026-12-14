@@ -4,22 +4,11 @@ from pathlib import Path
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
-import shutil
+from tempfile import TemporaryDirectory
 
+from app.database import DATABASE_PATH, FINGERPRINT_SAMPLE_RATE, run_audfprint
+from app.runtime import get_data_dir, get_media_tool
 
-AUDFPRINT_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "audio-test"
-    / "audfprint"
-    / "audfprint.py"
-)
-
-DATABASE_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "audio-test"
-    / "audfprint-db"
-    / "fpdbase.pklz"
-)
 
 WINDOW_SIZE = 30
 STEP = 15
@@ -42,7 +31,7 @@ def get_audio_duration(
     audio_path: Path,
 ) -> float:
     command = [
-        "ffprobe",
+        get_media_tool("ffprobe"),
         "-v",
         "error",
         "-show_entries",
@@ -70,9 +59,10 @@ def create_window(
         / f"window_{start}.wav"
     )
 
+    # Match audfprint's PCM input so it can read each window directly.
     subprocess.run(
         [
-            "ffmpeg",
+            get_media_tool("ffmpeg"),
             "-y",
             "-ss",
             str(start),
@@ -80,6 +70,12 @@ def create_window(
             str(audio_path),
             "-t",
             str(WINDOW_SIZE),
+            "-af",
+            "aformat=sample_fmts=s16",
+            "-ac",
+            "1",
+            "-ar",
+            str(FINGERPRINT_SAMPLE_RATE),
             str(window_path),
         ],
         stdout=subprocess.DEVNULL,
@@ -123,33 +119,16 @@ def create_windows(
     return windows
 
 
-def match_windows(
-    windows: list[Path],
-) -> str:
-    command = [
-        "python",
-        str(AUDFPRINT_PATH),
+def match_windows(windows: list[Path], database_path: Path) -> str:
+    return run_audfprint(
         "match",
         "--dbase",
-        str(DATABASE_PATH),
+        str(database_path),
         "--find-time-range",
-        "--ncores",
-        "8",
-    ]
-
-    command.extend(
-        str(window)
-        for window in windows
+        "--samplerate",
+        str(FINGERPRINT_SAMPLE_RATE),
+        *map(str, windows),
     )
-
-    result = subprocess.run(
-        command,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-
-    return result.stdout
 
 
 def parse_matches(
@@ -203,6 +182,7 @@ def parse_matches(
 
 def find_track_timestamps(
     audio_path: Path,
+    database_path: Path = DATABASE_PATH,
 ) -> dict[str, float]:
     total_start = perf_counter()
 
@@ -210,38 +190,14 @@ def find_track_timestamps(
         audio_path
     )
 
-    window_dir = (
-        audio_path.parent
-        / "fingerprint-windows"
-    )
-
-    print(
-        f"Reaction duration: "
-        f"{duration:.1f}s"
-    )
-
-    print("Creating windows...")
+    print(f"Reaction duration: {duration:.1f}s")
     start = perf_counter()
-
-    windows = create_windows(
-        audio_path,
-        duration,
-        window_dir,
-    )
-
-    print(
-        f"Created {len(windows)} windows "
-        f"in {perf_counter() - start:.2f}s"
-    )
-
-    print("Running audfprint...")
-    start = perf_counter()
-
-    output = match_windows(
-        windows
-    )
-
-    shutil.rmtree(window_dir)
+    with TemporaryDirectory(prefix="fingerprint-windows-", dir=get_data_dir()) as window_dir:
+        windows = create_windows(audio_path, duration, Path(window_dir))
+        print(f"Created {len(windows)} windows in {perf_counter() - start:.2f}s")
+        print("Running audfprint...")
+        start = perf_counter()
+        output = match_windows(windows, database_path)
 
     print(
         f"Audfprint completed in "
@@ -264,7 +220,6 @@ def find_track_timestamps(
     for match in matches:
         if match.match_duration < MIN_MATCH_DURATION:
             continue
-
 
         detection_time = (
             match.window_start

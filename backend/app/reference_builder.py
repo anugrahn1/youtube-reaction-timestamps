@@ -4,17 +4,11 @@ from pathlib import Path
 import yt_dlp
 
 from app.references import (
-    search_album,
     download_reference,
-    sanitize_filename,
+    reference_path,
 )
+from app.youtube import requires_age_confirmation
 
-
-REFERENCE_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "audio-test"
-    / "references"
-)
 
 MAX_RETRIES = 5
 MAX_WORKERS = 8
@@ -24,17 +18,9 @@ def build_reference(
     track_name: str,
     youtube_url: str,
 ) -> Path:
-    safe_track_name = sanitize_filename(
-        track_name
-    )
-
-    reference_path = (
-        REFERENCE_DIR
-        / f"{safe_track_name}.wav"
-    )
-
-    if reference_path.exists():
-        return reference_path
+    cached_path = reference_path(track_name, youtube_url)
+    if cached_path.exists():
+        return cached_path
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
@@ -44,6 +30,8 @@ def build_reference(
             )
 
         except yt_dlp.utils.DownloadError as error:
+            if requires_age_confirmation(error):
+                raise
             if attempt == MAX_RETRIES:
                 raise RuntimeError(
                     f"Failed to download "
@@ -71,26 +59,16 @@ def build_references(
     with ThreadPoolExecutor(
         max_workers=MAX_WORKERS,
     ) as executor:
-        futures = [
-            executor.submit(
-                build_reference,
-                track_name,
-                youtube_url,
-            )
-            for track_name, youtube_url
-            in album_tracks
-        ]
+        futures = {
+            track: executor.submit(build_reference, *track)
+            for track in dict.fromkeys(album_tracks)
+        }
 
         references = []
 
-        for index, (
-            track_name,
-            future,
-        ) in enumerate(
-            zip(album_tracks, futures),
-            start=1,
-        ):
-            reference_path = future.result()
+        for index, track in enumerate(album_tracks, start=1):
+            track_name, _ = track
+            reference_path = futures[track].result()
 
             print(
                 f"[{index}/{total}] "

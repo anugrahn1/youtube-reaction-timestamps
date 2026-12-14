@@ -1,16 +1,16 @@
 from pathlib import Path
 import re
 import subprocess
-from urllib.parse import quote_plus
+from unicodedata import normalize
+from urllib.parse import quote_plus, urlparse
 
 import yt_dlp
 
+from app.runtime import get_media_tool, get_work_dir, youtube_options
+from app.youtube import extract_video_id
 
-REFERENCE_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "audio-test"
-    / "references"
-)
+
+REFERENCE_DIR = get_work_dir("references")
 
 
 def normalize_text(text: str) -> str:
@@ -56,58 +56,70 @@ def sanitize_filename(
     ).strip()
 
 
-def get_album_tracks(
-    album_url: str,
-) -> list[tuple[str, str]]:
-    command = [
-        "yt-dlp",
-        "--flat-playlist",
-        "--print",
-        "%(id)s\t%(title)s",
-        "--cookies-from-browser",
-        "chrome",
-        album_url,
-    ]
+def _load_album(album_url: str) -> dict:
+    parsed = urlparse(album_url)
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc != "music.youtube.com"
+        or not (parsed.path == "/playlist" or parsed.path.startswith("/browse/MPREb_"))
+    ):
+        raise ValueError("Enter a YouTube Music album or playlist URL.")
 
-    result = subprocess.run(
-        command,
-        capture_output=True,
-        text=True,
-        check=True,
+    options = {**youtube_options(), "extract_flat": "in_playlist", "noplaylist": False}
+    with yt_dlp.YoutubeDL(options) as ydl:
+        return ydl.extract_info(album_url, download=False)
+
+
+def _album_tracklist(album: dict) -> list[tuple[str, str]]:
+    tracks = [
+        (entry["title"], f"https://www.youtube.com/watch?v={entry['id']}")
+        for entry in (album.get("entries") or [])
+        if entry and entry.get("id") and entry.get("title")
+    ]
+    if not tracks:
+        raise ValueError("No tracks were found in that YouTube Music album.")
+    return tracks
+
+
+def get_album_tracks(album_url: str) -> tuple[str, str, list[tuple[str, str]]]:
+    album = _load_album(album_url)
+    return album.get("uploader") or "Unknown", album.get("title") or "Unknown", _album_tracklist(album)
+
+
+def _catalog_key(name: str) -> str:
+    return re.sub(r"[\W_]+", " ", normalize("NFKC", name).casefold()).strip()
+
+
+def album_title_matches(catalog_title: str, expected_title: str) -> bool:
+    expected = _catalog_key(expected_title)
+    return bool(expected) and expected in (
+        _catalog_key(catalog_title), _catalog_key(catalog_title.removeprefix("Album - ")),
     )
 
-    album_tracks = []
 
-    for line in result.stdout.splitlines():
-        line = line.strip()
+def _album_artist_matches(album: dict, expected_artist: str) -> bool:
+    expected = _catalog_key(expected_artist)
+    if not expected:
+        return False
 
-        if not line:
-            continue
+    owner = album.get("artist") or album.get("uploader") or album.get("channel") or ""
+    if _catalog_key(owner.removesuffix(" - Topic")) == expected:
+        return True
 
-        parts = line.split("\t", maxsplit=1)
+    # YouTube's generated album playlists often give the artist on each track only.
+    track_artists = []
+    for entry in (album.get("entries") or []):
+        if entry and (artist := entry.get("artist") or entry.get("uploader") or entry.get("channel")):
+            track_artists.append(_catalog_key(artist.removesuffix(" - Topic")))
+    matches = track_artists.count(expected)
+    return matches >= 2 and matches * 2 > len(track_artists)
 
-        if len(parts) != 2:
-            continue
-
-        video_id, title = parts
-
-        album_tracks.append(
-            (
-                title,
-                f"https://www.youtube.com/watch?v={video_id}",
-            )
-        )
-
-    if not album_tracks:
-        raise ValueError(
-            f"Could not extract tracks from {album_url}"
-        )
-
-    return album_tracks
 
 def search_album(
     artist: str,
     album: str,
+    *,
+    verify: bool = False,
 ) -> list[tuple[str, str]]:
     query = f"{artist} {album}"
 
@@ -117,12 +129,7 @@ def search_album(
         "#albums"
     )
 
-    search_options = {
-        "quiet": True,
-        "no_warnings": True,
-        "extract_flat": True,
-        "cookiesfrombrowser": ("chrome",),
-    }
+    search_options = {**youtube_options(), "extract_flat": True}
 
     print(
         f"Searching YouTube Music for: {query}"
@@ -134,7 +141,7 @@ def search_album(
             download=False,
         )
 
-    entries = results.get("entries", [])
+    entries = results.get("entries") or []
 
     print(
         f"Found {len(entries)} album candidates"
@@ -149,7 +156,7 @@ def search_album(
     album_id = None
 
     for entry in entries:
-        candidate_id = entry.get("id")
+        candidate_id = entry and entry.get("id")
 
         if candidate_id and candidate_id.startswith(
             "MPREb_"
@@ -172,62 +179,13 @@ def search_album(
         f"Selected album: {album_id}"
     )
 
-    print(
-        "Extracting album tracks..."
-    )
+    release = _load_album(album_url)
+    if verify and not (
+        album_title_matches(release.get("title") or "", album) and _album_artist_matches(release, artist)
+    ):
+        raise ValueError("The catalog result did not match the artist and album in the video title.")
 
-    command = [
-        "yt-dlp",
-        "--flat-playlist",
-        "--print",
-        "%(id)s\t%(title)s",
-        "--cookies-from-browser",
-        "chrome",
-        album_url,
-    ]
-
-    result = subprocess.run(
-        command,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-
-    album_tracks = []
-
-    for line in result.stdout.splitlines():
-        line = line.strip()
-
-        if not line:
-            continue
-
-        parts = line.split(
-            "\t",
-            maxsplit=1,
-        )
-
-        if len(parts) != 2:
-            continue
-
-        video_id, title = parts
-
-        album_tracks.append(
-            (
-                title,
-                f"https://www.youtube.com/watch?v="
-                f"{video_id}",
-            )
-        )
-
-    print(
-        f"Found {len(album_tracks)} album tracks"
-    )
-
-    if not album_tracks:
-        raise ValueError(
-            f"Could not extract tracks from "
-            f"{artist} - {album}"
-        )
+    album_tracks = _album_tracklist(release)
 
     # Remove duplicate normalized titles while
     # preserving the album's original order.
@@ -252,11 +210,17 @@ def search_album(
     return tracks
 
 
+def reference_path(track_name: str, youtube_url: str) -> Path:
+    video_id = extract_video_id(youtube_url)
+    return REFERENCE_DIR / video_id / f"{sanitize_filename(track_name)}.wav"
+
+
 def download_reference(
     track_name: str,
     youtube_url: str,
 ) -> Path:
-    REFERENCE_DIR.mkdir(
+    reference_dir = reference_path(track_name, youtube_url).parent
+    reference_dir.mkdir(
         parents=True,
         exist_ok=True,
     )
@@ -266,13 +230,13 @@ def download_reference(
     )
 
     output_path = (
-        REFERENCE_DIR
+        reference_dir
         / f"{safe_track_name}.%(ext)s"
     )
 
     options = {
-        "format": "140",
-        "cookiesfrombrowser": ("chrome",),
+        **youtube_options(),
+        "format": "140/bestaudio",
         "outtmpl": str(output_path),
         "quiet": True,
         "no_warnings": True,
@@ -285,18 +249,19 @@ def download_reference(
         )
 
     downloaded_path = (
-        REFERENCE_DIR
+        reference_dir
         / f"{safe_track_name}.{info['ext']}"
     )
 
     wav_path = (
-        REFERENCE_DIR
+        reference_dir
         / f"{safe_track_name}.wav"
     )
 
+    temporary_wav = wav_path.with_suffix(".tmp.wav")
     subprocess.run(
         [
-            "ffmpeg",
+            get_media_tool("ffmpeg"),
             "-y",
             "-i",
             str(downloaded_path),
@@ -304,12 +269,13 @@ def download_reference(
             "1",
             "-ar",
             "16000",
-            str(wav_path),
+            str(temporary_wav),
         ],
         check=True,
         capture_output=True,
     )
 
+    temporary_wav.replace(wav_path)
     downloaded_path.unlink()
 
     return wav_path

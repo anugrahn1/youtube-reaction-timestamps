@@ -2,40 +2,25 @@ from pathlib import Path
 
 import yt_dlp
 
-
-AUDIO_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "audio"
-)
+from app.runtime import get_data_dir, youtube_options
 
 
-def download_audio(video_id: str) -> Path:
-    AUDIO_DIR.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
+AUDIO_DIR = get_data_dir() / "audio"
 
-    output_path = (
-        AUDIO_DIR
-        / f"{video_id}.%(ext)s"
-    )
+
+def download_audio(video_id: str, directory: Path = AUDIO_DIR) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
 
     options = {
-        "format": "140",
-        "cookiesfrombrowser": ("chrome",),
-        "outtmpl": str(output_path),
+        **youtube_options(),
+        "format": "140/bestaudio",
+        "outtmpl": str(directory / f"{video_id}.%(ext)s"),
         "quiet": True,
         "no_warnings": True,
     }
 
-    url = (
-        f"https://www.youtube.com/watch?v={video_id}"
-    )
-
+    url = f"https://www.youtube.com/watch?v={video_id}"
     with yt_dlp.YoutubeDL(options) as ydl:
-        info = ydl.extract_info(
-            url,
-            download=True,
-        )
+        info = ydl.extract_info(url, download=True)
 
-    return AUDIO_DIR / f"{video_id}.{info['ext']}"
+    return directory / f"{video_id}.{info['ext']}"
